@@ -71,7 +71,17 @@ export function player() {
   }
   $('seek').oninput = () => { pause(); seek(Number($('seek').value) / 1000) }
   segments.forEach((button, i) => {
+    button.setAttribute('aria-keyshortcuts', String(i + 1))
     button.onclick = () => { pause(); seek((stops[i] + stops[i + 1]) / 2) }
+  })
+
+  $('player').addEventListener('keydown', event => {
+    if (!svg || $('modal').open || event.defaultPrevented || event.repeat || event.isComposing) return
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (event.target.isContentEditable || event.target.closest('input:not([type=range]), textarea, select')) return
+    if (!/^[123]$/.test(event.key)) return
+    event.preventDefault()
+    segments[Number(event.key) - 1].click()
   })
 
   function wide(value) {
