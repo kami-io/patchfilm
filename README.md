@@ -1,0 +1,108 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px)" srcset="media/hero-mobile-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/hero-still.webp">
+  <source media="(max-width: 640px)" srcset="media/hero-mobile.webp">
+  <img src="media/hero.webp" width="100%" alt="KAMI · A white dragon follows a red paper crane across the water">
+</picture>
+
+# PatchFilm
+
+**Turn a Git diff and the output you observed into a short animation for a README or pull request.**
+
+[Open the editor](https://kami-io.github.io/patchfilm/) · [Try a merged PR](https://kami-io.github.io/patchfilm/#lit) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
+
+<a href="https://kami-io.github.io/patchfilm/#zero">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/zero-still.svg">
+    <img src="media/zero.svg" width="100%" alt="formatCount(0) returned a dash. Replacing the logical OR with nullish coalescing preserves zero.">
+  </picture>
+</a>
+
+A counter displays a dash when the value is zero. Two characters fix it. The [nine-second film above](media/zero.svg) comes from an [editable example](examples/zero.json). You can make one without recording your screen.
+
+## Make your own
+
+1. [Open PatchFilm](https://kami-io.github.io/patchfilm/). Paste the output of `git diff --no-color` or drop a UTF-8 patch.
+2. Select the hunk you want to show. For a longer change, move the eight-row window to the relevant lines.
+3. In **Evidence**, add the check and the results you observed. To keep the input on screen before and after the edit, add a short example.
+4. Choose a theme, scrub through the three scenes and export.
+
+| Export | Best for |
+| --- | --- |
+| Animated SVG | A scalable README illustration with a static diff fallback |
+| Animated GIF | A chat or issue tracker that strips SVG animation, 800 × 450 |
+| PNG | A single frame at the playhead, 1280 × 720 |
+| Project JSON | Reopening a draft in the editor or CLI |
+
+The editor works in memory and loads its own assets. Your diff stays on your device. **Project JSON includes the entire input patch**, even when the image shows one hunk. Check paths, source text and results before sharing anything. The command field is a label. PatchFilm never runs it or infers whether a test passed.
+
+## CLI
+
+Use Node.js 20 or newer. The CLI has no package dependencies and outputs SVG. Try the built-in example directly from GitHub.
+
+```sh
+npx --yes github:kami-io/patchfilm --demo -o example.svg
+```
+
+Or use a checkout offline. Run these commands from its root.
+
+```sh
+node skills/patchfilm/scripts/patchfilm.mjs --story examples/lit.json -o button.svg
+node skills/patchfilm/scripts/patchfilm.mjs --demo --theme paper --frame patch -o still.svg
+```
+
+For your own changes, set `PF` to the absolute path of `skills/patchfilm/scripts/patchfilm.mjs`. In the repository you are working on, pick a fresh path for the patch.
+
+```sh
+git diff --no-color --output=change.diff
+node "$PF" change.diff --list
+node "$PF" change.diff --hunk 1 --title "Count only completed tasks" -o change.svg
+```
+
+A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o staged.svg` reads staged changes. On Windows PowerShell 5.1, prefer Git’s `--output` and PatchFilm’s `-o` to avoid text recoding. PatchFilm refuses to overwrite an existing output file.
+
+<details>
+<summary>Options, limits and file format</summary>
+
+| Option | Meaning |
+| --- | --- |
+| `--list` | Print hunk numbers, paths and starting line numbers |
+| `--hunk N`, `--start N` | Select a hunk and the first row of a longer excerpt, both numbered from 1 |
+| `--title TEXT` | Title up to 100 characters. Aim for 39 display cells or fewer |
+| `--command TEXT` | Name the check or command |
+| `--before TEXT`, `--after TEXT` | Observed results, up to 160 characters each. Use `--before=-1` for a leading dash |
+| `--repro FILE` | Show the same input in both outer scenes, up to eight lines and 4,096 characters |
+| `--duration N` | Whole seconds from 3 to 30. Defaults to 9 |
+| `--theme NAME` | `ember`, `lagoon`, `paper` or `mono` |
+| `--frame STAGE` | Export a still of `before`, `patch` or `after` |
+| `--story FILE` | Read an editable version 1 document. CLI flags override its choices |
+| `-o FILE`, `--out FILE` | Create a new SVG. Omit for stdout |
+| `--help` | Print usage |
+
+Use one UTF-8 unified diff with textual hunks. The limits are 1 MiB, 30,000 lines and 2,000 hunks. Use a single commit or a comparison between two commits. Combined merge diffs, terminal color codes and a series of commits are unsupported. Binary content has no visible text hunk.
+
+A film shows one window of up to eight diff rows. Counts refer to what you see. Long lines and labels may end in an ellipsis. Warnings go to stderr. Choose a smaller example if clipping hides the relevant change.
+
+The [version 1 documents](examples/) are ordinary JSON. Only `version` and `patch` are required for an imported file. `repro` is the example text itself and `reproFile` is its display name. Other fields follow the CLI names. Import files up to 8 MiB.
+
+</details>
+
+## Agent skill
+
+Install the [self-contained skill](skills/patchfilm/SKILL.md) with the [skills CLI](https://github.com/vercel-labs/skills), or copy the entire `skills/patchfilm` directory into your agent’s skills folder.
+
+```sh
+npx skills add kami-io/patchfilm --skill patchfilm
+```
+
+> Use $patchfilm to show the fix in this diff. Use the same input and the two check results I supplied. Save a local SVG and tell me what was left out.
+
+## Embed a film
+
+Commit the image alongside your README. Use alt text that explains what changed. If your viewer ignores motion preferences inside SVGs, export a separate still with `--frame patch` and use [this README’s picture element](https://github.com/kami-io/patchfilm/blob/main/README.md?plain=1).
+
+```md
+![The counter now keeps zero instead of falling back to a dash](example.svg)
+```
+
+[How the Lit example was measured](examples/README.md) · [Development and tests](CONTRIBUTING.md) · [MIT](LICENSE) · [Credits](NOTICE.md)

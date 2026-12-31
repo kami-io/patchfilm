@@ -1,0 +1,46 @@
+# Contributing to PatchFilm
+
+Start with a code change you have had trouble explaining. A small public example that shows the problem is useful on its own.
+
+[Good first issues](https://github.com/kami-io/patchfilm/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Open work](https://github.com/kami-io/patchfilm/issues) · [Examples](examples/README.md)
+
+## Run locally
+
+Use Node.js 20 or newer. There is no dependency installation or build step.
+
+```sh
+git clone https://github.com/kami-io/patchfilm.git
+cd patchfilm
+npm test
+node skills/patchfilm/scripts/patchfilm.mjs --demo -o film.svg
+```
+
+To work on the editor, serve this directory as static files on your own machine. One option with Python 3 is `python -m http.server 8000 --bind 127.0.0.1`. Open [the local editor](http://127.0.0.1:8000/). Opening `index.html` directly can block ES module loading.
+
+## Find the code
+
+| Where | Responsibility |
+| --- | --- |
+| [patch.mjs](skills/patchfilm/scripts/patch.mjs) | Parse one unified diff and preserve old and new line numbers |
+| [story.mjs](skills/patchfilm/scripts/story.mjs) | Validate a document and choose a window of rows |
+| [layout.mjs](skills/patchfilm/scripts/layout.mjs) and [text.mjs](skills/patchfilm/scripts/text.mjs) | Lay out the scenes, fit and escape user text |
+| [motion.mjs](skills/patchfilm/scripts/motion.mjs) and [render.mjs](skills/patchfilm/scripts/render.mjs) | Produce the timeline and SVG shared by every export |
+| [patchfilm.mjs](skills/patchfilm/scripts/patchfilm.mjs) | Node CLI and file handling |
+| [app](app/) | Editor, player, raster export and GIF encoder |
+| [test](test/) | Node tests, including a separate GIF decoder |
+
+Keep the skill folder usable by itself. Share rendering logic across the browser and CLI. Keep patch content and results as data, and keep processing local.
+
+## Check a change
+
+- Reproduce the problem with a short synthetic example. For a bug fix, add a focused regression test.
+- Run `node --test test/story.test.mjs` for a fast rendering check. Use `npm test` for the full suite and the published examples.
+- If the output changed intentionally, run `npm run examples` and inspect the resulting diff. The source documents live in [app/examples.mjs](app/examples.mjs).
+- For editor changes, try a narrow viewport, keyboard navigation and reduced motion. Open a second hunk, add observed results, export and reopen the project. Compare all three scenes.
+- Keep secrets, private paths and full work patches out of screenshots and issues. A project JSON file can include more than the displayed image.
+
+## Open a pull request
+
+Check for overlapping work first. For a large change, discuss the intended behavior in an issue before implementing it. A small fix can go straight to a pull request.
+
+Describe the behavior before and after the change, how you tested it and what remains uncertain. Mention AI assistance if it materially shaped the patch. Review the submitted code yourself and be ready to explain it. Contributions use the [MIT license](LICENSE).

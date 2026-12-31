@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "patch": "--- a/src/counter.js\n+++ b/src/counter.js\n@@ -12,4 +12,4 @@\n export function formatCount(count, fallback = \"—\") {\n-  const value = count || fallback\n+  const value = count ?? fallback\n   return String(value)\n }",
+  "title": "Zero is a valid count",
+  "command": "formatCount(0)",
+  "before": "\"—\"",
+  "after": "\"0\"",
+  "theme": "ember",
+  "duration": 9,
+  "hunk": 1,
+  "start": 1,
+  "repro": "",
+  "reproFile": ""
+}

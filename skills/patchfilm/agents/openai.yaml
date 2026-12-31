@@ -1,0 +1,4 @@
+interface:
+  display_name: "PatchFilm"
+  short_description: "Animate a code fix with before and after evidence"
+  default_prompt: "Use $patchfilm to make a local animated SVG of this fix from the diff and the two test results."

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="Turn a Git diff and the output you observed into a three-scene SVG or GIF. Edit and export in your browser. Your code stays on this device.">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="PatchFilm · Show what your fix changed">
+  <meta property="og:description" content="Make a tiny before-and-after film for a pull request or README. Local, open source, no account.">
+  <meta property="og:image" content="https://kami-io.github.io/patchfilm/media/social.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PatchFilm — Animate a Git diff</title>
+  <link rel="icon" href="app/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app/editor.css">
+  <script type="module" src="app/editor.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap bar">
+      <a id="home" href="./" class="brand" aria-label="PatchFilm home"><img width="39" height="36" src="app/mark.svg" alt="">PatchFilm</a>
+      <nav aria-label="Workspace">
+        <button id="examples" class="plain"><i data-icon="gallery"></i> Examples</button>
+        <button id="guide" class="plain"><i data-icon="book"></i> Guide</button>
+        <a class="plain repo" href="https://github.com/kami-io/patchfilm" target="_blank" rel="noopener noreferrer"><i data-icon="star"></i> GitHub <i data-icon="external"></i></a>
+        <button id="export" class="accent"><i data-icon="download"></i> Export <i data-icon="down"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="workspace" aria-label="Film editor">
+      <div class="sidebar">
+        <div class="row heading">
+          <h1>Edit film</h1>
+          <div class="row tools">
+            <button type="button" class="plain" id="new"><i data-icon="plus"></i> New</button>
+            <button type="button" class="plain" id="open"><i data-icon="folder"></i> Open</button>
+            <input id="file" type="file" accept=".diff,.patch,.txt,.json" hidden>
+          </div>
+        </div>
+        <div class="switch" aria-label="Input mode" role="group">
+          <button id="tabPatch" aria-pressed="true" aria-controls="patchForm"><i data-icon="diff"></i> Patch</button>
+          <button id="tabEvidence" aria-pressed="false" aria-controls="evidenceForm"><i data-icon="terminal"></i> Evidence</button>
+        </div>
+        <div id="patchForm">
+          <label for="title">Film title</label>
+          <input id="title" type="text" maxlength="100" placeholder="What changed?" autocomplete="off">
+          <div class="row labelRow">
+            <label for="patch">Git diff</label>
+            <button id="paste" class="plain mini"><i data-icon="paste"></i> Paste</button>
+          </div>
+          <div id="source" class="source" data-placeholder="Paste a unified diff or drop a .patch file here">
+            <pre id="mirror" aria-hidden="true"></pre>
+            <textarea id="patch" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="hint"></textarea>
+          </div>
+          <div class="selects">
+            <div id="hunkBox" hidden><label for="hunk">Hunk</label><select id="hunk"></select></div>
+            <div id="startBox" hidden><label for="start">First row</label><input id="start" type="number" min="1" value="1"></div>
+          </div>
+          <div class="row codehint" id="hint">
+            <code>git diff --no-color</code>
+            <button class="plain square" id="copyCmd" title="Copy Git command" aria-label="Copy Git command"><i data-icon="copy"></i></button>
+          </div>
+          <button class="plain next" id="addEvidence">Edit before &amp; after <i data-icon="right"></i></button>
+        </div>
+        <div id="evidenceForm" hidden>
+          <label for="command">Check or command</label>
+          <input id="command" maxlength="160" placeholder="e.g. formatCount(0)" autocomplete="off" spellcheck="false">
+          <div class="outputs">
+            <div><label for="before">Before</label><input id="before" maxlength="160" placeholder="Old output" autocomplete="off"></div>
+            <div><label for="after">After</label><input id="after" maxlength="160" placeholder="New output" autocomplete="off"></div>
+          </div>
+          <label for="repro">Example <span>Optional · up to 8 lines</span></label>
+          <textarea id="repro" spellcheck="false" maxlength="4096" rows="5" placeholder="Show the same input before and after the patch"></textarea>
+          <div id="fileLabel" hidden><label for="reproFile">Example name</label><input id="reproFile" type="text" maxlength="120" placeholder="example.js"></div>
+          <p class="hint">Use the output you observed. PatchFilm displays text and never runs your command.</p>
+        </div>
+        <p id="error" role="alert" hidden></p>
+      </div>
+      <div class="mainstage">
+        <div class="row heading">
+          <h2>Preview</h2>
+          <div class="row previewTools">
+            <a id="origin" href="https://github.com/43081j/eslint-plugin-lit/pull/293" hidden target="_blank" rel="noopener noreferrer">Lit #293 <i data-icon="external"></i></a>
+            <span>16:9</span><span class="divider"></span><span>1280 × 720</span>
+            <button class="plain square" id="expand" title="Expand preview" aria-label="Expand preview"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <section class="player" id="player" aria-label="Film player">
+          <div class="screen" id="screen">
+            <div id="art"></div>
+            <button id="toggleScreen" aria-label="Play preview"></button>
+            <p id="empty" hidden>Add a diff to preview your film.</p>
+          </div>
+          <div class="transport">
+            <button class="round" id="play" aria-label="Play preview" title="Play or pause (Space)"><i data-icon="play"></i></button>
+            <div class="track">
+              <input id="seek" aria-label="Playhead" type="range" min="0" max="1000" step="1" value="500">
+              <div class="scenes">
+                <button data-stage="0">Before</button>
+                <button data-stage="1">Patch</button>
+                <button data-stage="2">After</button>
+              </div>
+            </div>
+            <div class="row timer"><span id="clock">4.5</span><span>/</span><span id="total">9s</span></div>
+            <button class="plain square" id="loop" aria-pressed="true" aria-label="Loop playback" title="Loop playback"><i data-icon="loop"></i></button>
+            <button class="plain square" id="collapse" aria-label="Exit expanded view" title="Exit expanded view (Esc)" hidden><i data-icon="shrink"></i></button>
+          </div>
+        </section>
+        <p role="status" id="notice" hidden></p>
+        <div class="options">
+          <div class="row palettes" role="group" aria-label="Film theme">
+            <span>Theme</span>
+            <button data-theme="ember" aria-pressed="true"><i></i>Ember</button>
+            <button data-theme="lagoon" aria-pressed="false"><i></i>Lagoon</button>
+            <button data-theme="paper" aria-pressed="false"><i></i>Paper</button>
+            <button data-theme="mono" aria-pressed="false"><i></i>Mono</button>
+          </div>
+          <div class="row length"><label for="duration">Duration</label><div class="stepper">
+            <button class="plain square" id="minus" aria-label="Shorten by one second"><i data-icon="minus"></i></button>
+            <input type="number" id="duration" aria-label="Duration in seconds" min="3" max="30" value="9"><span>s</span>
+            <button class="plain square" id="plus" aria-label="Extend by one second"><i data-icon="plus"></i></button>
+          </div></div>
+        </div>
+      </div>
+    </section>
+    <footer><span><i data-icon="lock"></i> Local processing · No uploads</span>
+      <div><a href="https://github.com/kami-io/patchfilm#cli" target="_blank" rel="noopener">CLI &amp; agent skill</a><a href="https://github.com/kami-io/patchfilm/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a><a class="signature" href="https://github.com/kami-io" target="_blank" rel="noopener">KAMI</a></div>
+    </footer>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="row dialogTitle"><h2 id="modalTitle"></h2><button class="plain square" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="drop" hidden>Drop your diff or PatchFilm project</div>
+  <noscript>PatchFilm needs JavaScript to draw the preview. The CLI works offline with Node.js.</noscript>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "code": "import {html, literal} from 'lit/static-html.js';\nconst tag = literal`button`;\nhtml`<${tag}>Save</${tag}>`;",
+  "litStaticString": "<button>Save</button>",
+  "ruleId": "lit/binding-positions",
+  "before": {
+    "revision": "c0c96687572c20e89da8090cad1411b02d694927",
+    "errors": 2,
+    "messages": [
+      {
+        "ruleId": "lit/binding-positions",
+        "severity": 2,
+        "message": "Bindings cannot be used in place of tag names.",
+        "line": 3,
+        "column": 9,
+        "messageId": "noBindingTagName",
+        "endLine": 3,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "lit/binding-positions",
+        "severity": 2,
+        "message": "Bindings cannot be used in place of tag names.",
+        "line": 3,
+        "column": 22,
+        "messageId": "noBindingTagName",
+        "endLine": 3,
+        "endColumn": 25
+      }
+    ],
+    "mutableControlErrors": 2
+  },
+  "after": {
+    "revision": "375b3e1693595f2ed6501a1ebbcbf25077842240",
+    "errors": 0,
+    "messages": [],
+    "mutableControlErrors": 2
+  }
+}

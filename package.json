@@ -1,0 +1,28 @@
+{
+  "name": "patchfilm",
+  "version": "1.0.0",
+  "description": "Turn a Git diff and observed results into an animated SVG for a README or pull request.",
+  "type": "module",
+  "license": "MIT",
+  "author": "KAMI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kami-io/patchfilm.git"
+  },
+  "homepage": "https://kami-io.github.io/patchfilm/",
+  "bin": {
+    "patchfilm": "./skills/patchfilm/scripts/patchfilm.mjs"
+  },
+  "scripts": {
+    "test": "node --test && node scripts/examples.mjs --check",
+    "demo": "node skills/patchfilm/scripts/patchfilm.mjs --demo",
+    "examples": "node scripts/examples.mjs"
+  },
+  "files": [
+    "skills/patchfilm/",
+    "NOTICE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "patch": "--- a/dates.py\n+++ b/dates.py\n@@ -8,3 +8,3 @@\n def days_in_month(year, month):\n     _, last = calendar.monthrange(year, month)\n-    return range(1, last)\n+    return range(1, last + 1)",
+  "title": "Keep the last day of the month",
+  "command": "len(days_in_month(2024, 2))",
+  "before": "28",
+  "after": "29",
+  "theme": "paper",
+  "duration": 8,
+  "hunk": 1,
+  "start": 1,
+  "repro": "",
+  "reproFile": ""
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "patch": "--- a/src/rules/binding-positions.ts\n+++ b/src/rules/binding-positions.ts\n@@ -72,2 +73,5 @@ export const rule: Rule.RuleModule = {\n             if (tagPattern.test(prev.value.raw)) {\n+              if (getStaticTagName(node, i, context.sourceCode)) {\n+                continue;\n+              }\n               context.report({",
+  "title": "One button, two false positives",
+  "command": "lit/binding-positions",
+  "before": "2 errors",
+  "after": "0 errors",
+  "theme": "lagoon",
+  "duration": 10,
+  "hunk": 1,
+  "start": 1,
+  "repro": "import {html, literal} from 'lit/static-html.js';\nconst tag = literal`button`;\nhtml`<${tag}>Save</${tag}>`;",
+  "reproFile": "button.js"
+}

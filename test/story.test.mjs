@@ -1,0 +1,173 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { compose } from '../skills/patchfilm/scripts/render.mjs'
+import { prepare, themes, stages, listHunks } from '../skills/patchfilm/scripts/story.mjs'
+import { fit } from '../skills/patchfilm/scripts/text.mjs'
+import { examples } from '../app/examples.mjs'
+
+const change = '@@ -4 +5 @@\n-old\n+new'
+const two = '--- a/file.js\n+++ b/file.js\n' + change + '\n@@ -11 +12 @@\n-a\n+b'
+
+function block(n, m) {
+  return [`@@ -1,${n} +1,${m} @@`, ...Array.from({ length: n }, (_, i) => '-source' + i),
+    ...Array.from({ length: m }, (_, i) => '+target' + i)].join('\n')
+}
+
+test('every example round-trips through the editable format without drift', () => {
+  for (const example of Object.values(examples)) {
+    const film = compose(example)
+    const saved = JSON.parse(JSON.stringify(film.document))
+    assert.deepEqual(compose(saved).document, saved)
+    assert.equal(compose(saved).svg(), film.svg())
+    assert.deepEqual(film.warnings, [])
+  }
+  const withBlankLine = { patch: change, repro: 'call()\r\n\r\n' }
+  const normalized = prepare(withBlankLine)
+  assert.equal(normalized.example.length, 2)
+  assert.deepEqual(prepare(normalized.document), normalized)
+})
+
+test('the demo has a reproducible before and after', () => {
+  const formatOld = (count, fallback = '—') => String(count || fallback)
+  const formatNew = (count, fallback = '—') => String(count ?? fallback)
+  assert.equal(examples.zero.before, JSON.stringify(formatOld(0)))
+  assert.equal(examples.zero.after, JSON.stringify(formatNew(0)))
+  for (const value of [3, null, undefined]) assert.equal(formatOld(value), formatNew(value))
+})
+
+test('static scenes contain only their own code and observed output', () => {
+  const film = compose({ patch: change, before: 'failed', after: 'passed' })
+  const before = film.svg('before')
+  const after = film.svg('after')
+  assert.match(before, />old</)
+  assert.match(before, />failed</)
+  assert.doesNotMatch(before, />new<|passed|<style/)
+  assert.match(after, />new</)
+  assert.match(after, />passed</)
+  assert.doesNotMatch(after, />old<|failed|<style/)
+  assert.equal(after, film.svg(0.85))
+  assert.match(film.svg(1), /03  \/  AFTER/)
+  assert.doesNotMatch(film.svg(1), /BEFORE/)
+  assert.throws(() => film.svg('missing'))
+  assert.throws(() => film.svg(-1))
+})
+
+test('a shared reproduction appears around the edit, only in the outer scenes', () => {
+  const film = compose(examples.lit)
+  for (const stage of ['before', 'after']) {
+    const frame = film.svg(stage)
+    assert.match(frame, /button\.js/)
+    assert.match(frame, /lit\/static-html\.js/)
+    assert.doesNotMatch(frame, /getStaticTagName/)
+  }
+  assert.match(film.svg('patch'), /getStaticTagName/)
+  assert.doesNotMatch(film.svg('patch'), /button\.js/)
+  assert.match(film.svg('patch'), /2 errors → 0 errors/)
+})
+
+test('all themes have self-contained movies with a static diff fallback', () => {
+  for (const theme of themes) {
+    const film = compose({ ...examples.zero, theme, duration: 7 })
+    const svg = film.svg()
+    assert.match(svg, /prefers-reduced-motion:no-preference/)
+    assert.match(svg, /class="pf1" opacity="1"/)
+    assert.match(svg, /animation:pf1 7s/)
+    assert.equal(svg.match(/data-layer=/g).length, 3)
+    for (const stage of stages) {
+      const frame = film.svg(stage)
+      assert.equal(frame.match(/data-layer=/g).length, 1)
+      assert.doesNotMatch(frame, /@keyframes/)
+    }
+    assert.doesNotMatch(svg, /<script|<foreignObject|<image|href=|NaN|undefined|Infinity/)
+  }
+})
+
+test('never invent results or use coordinates as output', () => {
+  const bare = compose({ patch: two }).svg()
+  assert.match(bare, /Hunk 1 of 2/)
+  assert.doesNotMatch(bare, />Output<|→|valid count|formatCount/)
+  const single = compose({ patch: two, before: 'failed' })
+  assert.match(single.svg('patch'), /Before · failed/)
+  assert.doesNotMatch(single.svg('after'), /failed|Output/)
+  assert.match(compose({ patch: change, after: 'ready' }).svg('patch'), /After · ready/)
+})
+
+test('long summaries preserve a recognizable part of each result', () => {
+  const film = compose({ patch: change, command: 'check', before: 'FAIL ' + 'x'.repeat(100),
+    after: 'PASS ' + 'y'.repeat(100) })
+  assert.match(film.svg('patch'), /FAIL x+… → PASS y+…/)
+  assert.ok(film.warnings.some(w => w.includes('ellipsis')))
+  const longFirst = compose({ patch: change, before: 'expected 42, received an error in process', after: 'ok' })
+  assert.match(longFirst.svg('patch'), /… → ok/)
+})
+
+test('one-based hunk selection isolates the other files from SVG output', () => {
+  const patch = '--- a/unused\n+++ b/unused\n@@ -1 +1 @@\n-otherA\n+otherB\n' + two
+  const film = compose({ patch, hunk: 2 })
+  assert.equal(film.choices.length, 3)
+  assert.deepEqual(film.rows.map(row => [row.old, row.new]), [[4, null], [null, 5]])
+  assert.match(film.svg(), /Hunk 2 of 3/)
+  assert.doesNotMatch(film.svg(), /unused|otherA|otherB/)
+  assert.equal(film.document.patch, patch)
+})
+
+test('list works on context-only hunks and never embeds newlines from filenames', () => {
+  const patch = '--- "a/a\\nb"\n+++ "b/a\\nb"\n@@ -1 +1 @@\n context\n' + change
+  assert.equal(listHunks(patch).length, 2)
+  assert.doesNotMatch(listHunks(patch)[0].file, /[\t\n\r]/)
+  assert.equal(prepare({ patch }).document.hunk, 2)
+})
+
+test('the default excerpt straddles both halves of a large replacement', () => {
+  for (const [minus, plus] of [[8, 2], [12, 1], [1, 200], [4, 5], [29, 82]]) {
+    const film = compose({ patch: block(minus, plus) })
+    assert.equal(film.rows.length, 8)
+    assert.ok(film.rows.some(row => row.kind === 'del'))
+    assert.ok(film.rows.some(row => row.kind === 'add'))
+    assert.match(film.svg(), /Rows /)
+    assert.doesNotMatch(film.svg(), /Lines removed here|Lines added here/)
+  }
+  const first = compose({ patch: block(8, 8), start: 1 })
+  assert.match(first.svg('after'), /No new lines in this excerpt/)
+  assert.match(compose({ patch: block(8, 8), start: 9 }).svg('before'), /No old lines in this excerpt/)
+})
+
+test('display-only escaping preserves the raw diff for project export', () => {
+  const patch = '@@ -1 +1 @@\n-<old/>\n+</text><em>&'
+  const film = compose({ patch, title: '<title> & "quotes"', before: '\u0001first', after: 'a\u202eb' })
+  assert.equal(film.document.patch, patch)
+  assert.match(film.svg(), /&lt;\/text&gt;&lt;em&gt;&amp;/)
+  assert.doesNotMatch(film.svg(), /<em>|\u0001|\u202e/)
+  assert.ok(film.warnings.length > 0)
+})
+
+test('tabs and trailing spaces are visible when the displayed lines would coincide', () => {
+  const patch = '@@ -1 +1 @@\n-\tcheck\n+  check  '
+  const film = compose({ patch })
+  assert.match(film.svg(), /→/)
+  assert.match(film.svg(), /··/)
+  assert.equal(film.document.patch, patch)
+})
+
+test('fit measures wide characters, keeps combining marks and never splits an emoji', () => {
+  assert.deepEqual(fit('漢字a', 4), { text: '漢…', cells: 3, clipped: true })
+  assert.equal(fit('ae\u0301bc', 3).text, 'ae\u0301…')
+  assert.equal(fit('A👩‍💻X', 3).text, 'A…')
+  assert.equal(fit('￥1️⃣', 4).cells, 4)
+  assert.equal(fit('folder/README.md', 10, true).text, '…README.md')
+})
+
+test('invalid input fails explicitly, without silently falling back to the demo', () => {
+  for (const input of [{}, { duration: 2 }, { duration: 31 }, { duration: 4.2 }, { hunk: 0 },
+    { theme: 'unknown' }, { hunk: 2 }, { start: 9 }, { start: 0 }, { repro: 'x\n'.repeat(9) },
+    { title: 'x'.repeat(101) }, { version: 2 }, { before: 1 }, { command: [] }]) {
+    assert.throws(() => compose(Object.keys(input).length ? { patch: change, ...input } : input))
+  }
+})
+
+test('a change to the final newline remains visible in the affected scene', () => {
+  const film = compose({ patch: '@@ -1 +1 @@\n-same\n\\ No newline at end of file\n+same' })
+  assert.match(film.svg('before'), /\[no EOL\]/)
+  assert.doesNotMatch(film.svg('after'), /\[no EOL\]/)
+  assert.ok(film.warnings.some(w => w.includes('final newline')))
+})
