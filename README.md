@@ -9,7 +9,7 @@
 
 **Turn a Git diff and the output you observed into a short animation for a README or pull request.**
 
-[Open the editor](https://kami-io.github.io/patchfilm/) · [Try a merged PR](https://kami-io.github.io/patchfilm/#lit) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
+[Open the editor](https://kami-io.github.io/patchfilm/) · [Download offline](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm.html) · [Try a merged PR](https://kami-io.github.io/patchfilm/#lit) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
 
 <a href="https://kami-io.github.io/patchfilm/#zero">
   <picture>
@@ -35,6 +35,12 @@ A counter displays a dash when the value is zero. Two characters fix it. The [ni
 | Project JSON | Reopening a draft in the editor or CLI |
 
 The editor works in memory and loads its own assets. Your diff stays on your device. **Project JSON includes the entire input patch**, even when the image shows one hunk. Check paths, source text and results before sharing anything. The command field is a label. PatchFilm never runs it or infers whether a test passed.
+
+## Work offline
+
+Download [patchfilm.html](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm.html) and open it directly in a modern desktop browser. It includes the editor, examples, fonts and exporters. You can disconnect before opening your diff. Save a project JSON file to keep your work after closing the tab.
+
+[Release notes and checksums](https://github.com/kami-io/patchfilm/releases/latest) · [Build it yourself](CONTRIBUTING.md#build-the-standalone-editor)
 
 ## CLI
 
@@ -89,7 +95,7 @@ The [version 1 documents](examples/) are ordinary JSON. Only `version` and `patc
 
 ## Agent skill
 
-Install the [self-contained skill](skills/patchfilm/SKILL.md) with the [skills CLI](https://github.com/vercel-labs/skills), or copy the entire `skills/patchfilm` directory into your agent’s skills folder.
+[Download the skill ZIP](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm-skill.zip) and extract its `patchfilm` directory into your agent’s skills folder. The [skill](skills/patchfilm/SKILL.md) includes the offline CLI and needs Node.js 20 or newer. You can also install it with the [skills CLI](https://github.com/vercel-labs/skills).
 
 ```sh
 npx skills add kami-io/patchfilm --skill patchfilm

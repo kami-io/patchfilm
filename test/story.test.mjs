@@ -196,3 +196,15 @@ test('line fitting reserves space for the end marker before choosing the font', 
   assert.match(film.svg('patch'), /new/)
   assert.doesNotMatch(film.svg('patch'), /…/)
 })
+
+test('removing an example removes its filename from the saved project', () => {
+  const withExample = { patch: change, repro: 'use(0)', reproFile: 'input.txt' }
+  const doc = compose(withExample).document
+  assert.equal(doc.reproFile, 'input.txt')
+  for (const repro of ['', ' \t\n']) {
+    const saved = compose({ ...doc, repro }).document
+    assert.equal(saved.reproFile, '')
+    assert.doesNotMatch(JSON.stringify(saved), /input\.txt/)
+    assert.doesNotMatch(compose({ ...saved, repro: 'use(1)' }).svg('before'), /input\.txt/)
+  }
+})

@@ -16,7 +16,8 @@
   "scripts": {
     "test": "node --test && node scripts/examples.mjs --check",
     "demo": "node skills/patchfilm/scripts/patchfilm.mjs --demo",
-    "examples": "node scripts/examples.mjs"
+    "examples": "node scripts/examples.mjs",
+    "portable": "npm exec --yes --package=esbuild@0.25.11 -- esbuild app/editor.mjs --bundle --platform=browser --target=es2022 --format=iife --outfile=dist/editor.js && node scripts/portable.mjs"
   },
   "files": [
     "skills/patchfilm/",

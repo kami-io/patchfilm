@@ -126,7 +126,7 @@ export function prepare(input) {
     kind: 'ctx', text: clean(line), old: i + 1, new: i + 1,
   })) : []
   if (example.length > MAX_ROWS) throw new Error(`The example can contain up to ${MAX_ROWS} lines.`)
-  const reproFile = field(input.reproFile, 'Example name', 120)
+  const reproFile = example.length ? field(input.reproFile, 'Example name', 120) : ''
   const warnings = []
   if (repro && !example.length) warnings.push('Empty example ignored. Showing the code in the outer scenes.')
   if (rows.length > visible.length) {

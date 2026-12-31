@@ -6,7 +6,7 @@ Start with a code change you have had trouble explaining. A small public example
 
 ## Run locally
 
-Use Node.js 20 or newer. There is no dependency installation or build step.
+Use Node.js 20 or newer. The CLI, web app and tests run straight from the checkout.
 
 ```sh
 git clone https://github.com/kami-io/patchfilm.git
@@ -16,6 +16,14 @@ node skills/patchfilm/scripts/patchfilm.mjs --demo -o film.svg
 ```
 
 To work on the editor, serve this directory as static files on your own machine. One option with Python 3 is `python -m http.server 8000 --bind 127.0.0.1`. Open [the local editor](http://127.0.0.1:8000/). Opening `index.html` directly can block ES module loading.
+
+## Build the standalone editor
+
+Run `npm run portable` to produce `dist/patchfilm.html` and `dist/SHA256SUMS`. This optional release step uses `npm exec` to download the pinned version of esbuild on first use. All runtime assets, examples and license notices are embedded in the HTML.
+
+To check a build, disconnect from the network and open the HTML file from a different directory. Try the Lit example, export all four formats and reopen the saved JSON. Compare its animated SVG with `media/lit.svg`.
+
+To package only the skill and the CLI from a clean release commit, run `git archive --format=zip --prefix=patchfilm/ --add-file=LICENSE --output=dist/patchfilm-skill.zip HEAD:skills/patchfilm` from the project root after the portable build.
 
 ## Find the code
 

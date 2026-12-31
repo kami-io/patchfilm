@@ -8,6 +8,20 @@ const $ = id => document.getElementById(id)
 const all = selector => [...document.querySelectorAll(selector)]
 for (const item of all('[data-icon]')) item.outerHTML = icon(item.dataset.icon)
 
+// An absolute URL also keeps a local file on its original drive and path.
+const pageUrl = location.href.split('#')[0]
+
+function showExampleUrl(name) {
+  const hash = name ? '#' + name : ''
+  if (location.hash === hash) return
+  try {
+    history.replaceState(null, '', pageUrl + hash)
+  } catch (error) {
+    // Some local viewers disallow URL changes. Editing still works there.
+    if (error.name !== 'SecurityError') throw error
+  }
+}
+
 const preview = player()
 const dialog = $('modal')
 const panel = $('dialogBody')
@@ -136,8 +150,7 @@ function load(data, name = '') {
   hunk = data.hunk
   start = data.start
   $('duration').value = data.duration || 9
-  const hash = name ? '#' + name : ''
-  if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash)
+  showExampleUrl(name)
   for (const key of fields) $(key).value = data[key] ?? ''
   $('patch').scrollTop = $('patch').scrollLeft = 0
   mode(false)
@@ -158,7 +171,7 @@ function patchChanged() {
       if ($(key).value === (examples[example][key] || '')) $(key).value = ''
     }
   }
-  if (example) history.replaceState(null, '', location.pathname + location.search)
+  if (example) showExampleUrl('')
   example = ''
   dirty = true
   hunk = undefined
@@ -173,6 +186,7 @@ $('patch').oninput = patchChanged
 for (const key of textFields) {
   $(key).oninput = () => {
     dirty = true
+    if (key === 'repro' && !$(key).value.trim()) $('reproFile').value = ''
     update({ at: key === 'before' || key === 'repro' ? 0.14 : key === 'after' ? 0.84 : 0.5 })
   }
 }
@@ -248,15 +262,20 @@ $('copyCmd').onclick = async () => {
   }
 }
 $('paste').onclick = async () => {
+  let value
   try {
-    const value = await navigator.clipboard.readText()
-    if (!value) return notify('Your clipboard is empty.')
-    const input = compose({ patch: value, theme }).document
-    confirmReplace(() => { load(input); dirty = true })
+    value = await navigator.clipboard.readText()
   } catch {
     $('patch').focus()
     $('patch').select()
-    notify('Paste a unified diff into the selected field.')
+    return notify('Paste a unified diff into the selected field.')
+  }
+  if (!value) return notify('Your clipboard is empty.')
+  try {
+    const input = compose({ patch: value, theme }).document
+    confirmReplace(() => { load(input); dirty = true })
+  } catch (error) {
+    notify(error.message)
   }
 }
 
@@ -307,7 +326,7 @@ $('export').onclick = () => {
 window.addEventListener('hashchange', () => {
   const name = location.hash.slice(1)
   if (Object.hasOwn(examples, name)) {
-    history.replaceState(null, '', location.pathname + location.search + (example ? '#' + example : ''))
+    showExampleUrl(example)
     confirmReplace(() => load(examples[name], name))
   }
 })
