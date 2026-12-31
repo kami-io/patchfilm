@@ -42,6 +42,102 @@ test('list uses one physical TSV line per hunk and prints no image', () => {
   assert.equal(r.stderr, '')
 })
 
+const jsonListPatch = [
+  '--- a/src/counter.js',
+  '+++ b/src/counter.js',
+  '@@ -12 +13 @@',
+  '-return count || 0;',
+  '+return count ?? 0;',
+  '--- a/src/café.js',
+  '+++ b/src/café.js',
+  '@@ -25 +26 @@',
+  '-let total = 1;',
+  '+let total = 2;',
+  '',
+].join('\n')
+
+const expectedJsonHunks = [
+  {
+    hunk: 1,
+    file: 'src/counter.js',
+    old: 12,
+    new: 13,
+  },
+  {
+    hunk: 2,
+    file: 'src/café.js',
+    old: 25,
+    new: 26,
+  },
+]
+
+test('list JSON preserves hunk order and non-ASCII paths for all input sources', t => {
+  const dir = scratch(t)
+  const diff = join(dir, 'change.diff')
+  const story = join(dir, 'project.json')
+
+  writeFileSync(diff, jsonListPatch)
+  writeFileSync(story, JSON.stringify({
+    version: 1,
+    patch: jsonListPatch,
+    before: 'old result',
+    after: 'new result',
+  }))
+
+  const results = [
+    run([diff, '--list', '--json']),
+    run(['--list', '--json'], jsonListPatch),
+    run(['--list', '--json', '-'], jsonListPatch),
+    run(['--story', story, '--list', '--json']),
+  ]
+
+  for (const r of results) {
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(r.stderr, '')
+    assert.deepEqual(
+      JSON.parse(r.stdout),
+      expectedJsonHunks
+    )
+  }
+})
+
+test('list without JSON preserves the existing TSV output', () => {
+  const r = run(['--list'], jsonListPatch)
+
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(r.stderr, '')
+  assert.equal(
+    r.stdout,
+    '1\tsrc/counter.js\t-12 +13\n' +
+    '2\tsrc/café.js\t-25 +26\n'
+  )
+})
+
+test('JSON without list fails without writing to stdout', () => {
+  for (const args of [
+    ['--json'],
+    ['--demo', '--json'],
+    ['--json', '--help'],
+  ]) {
+    const r = run(args, jsonListPatch)
+
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /--json requires --list/)
+    assert.equal(r.stdout, '')
+  }
+})
+
+test('list JSON rejects invalid diff input without writing to stdout', () => {
+  const r = run(
+    ['--list', '--json'],
+    'This is not a unified diff.\n'
+  )
+
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /^PatchFilm:/)
+  assert.equal(r.stdout, '')
+})
+
 test('a project file round-trips and command-line options override saved choices', t => {
   const file = join(scratch(t), 'my film.json')
   writeFileSync(file, JSON.stringify(examples.lit))
