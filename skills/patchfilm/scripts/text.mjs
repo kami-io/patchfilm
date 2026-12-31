@@ -31,6 +31,32 @@ export function fit(text, limit, tail = false) {
   return { text: (tail ? visible.reverse() : visible).join(''), clipped, cells }
 }
 
+// Only pan if the first difference would be beyond a shortened line.
+// Keep about a third of the frame for context, walking backwards by whole
+// graphemes. The differing code unit can itself be inside a grapheme.
+export function replacementStart(a, b, leftLimit, rightLimit) {
+  const limit = Math.min(leftLimit, rightLimit)
+  if (a === b || (a.length < limit / 2 && b.length < limit / 2)) return 0
+  let head = 0
+  while (head < a.length && a[head] === b[head]) head++
+  const hidden = (line, columns) => {
+    const visible = fit(line, columns)
+    return visible.clipped && head >= visible.text.length - 1
+  }
+  if (!hidden(a, leftLimit) && !hidden(b, rightLimit)) return 0
+
+  const left = segmenter.segment(a)
+  const right = segmenter.segment(b)
+  let start = Math.min(left.containing(head)?.index ?? head, right.containing(head)?.index ?? head)
+  let context = 0
+  while (start && context < limit / 3) {
+    const previous = left.containing(start - 1)
+    start = previous.index
+    context += width(previous.segment)
+  }
+  return start
+}
+
 // These are visual hints, not a language parser. Text never becomes markup.
 const token = /\/\/.*|# .*$|"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|`(?:\\.|[^`\\])*`?|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*/gu
 

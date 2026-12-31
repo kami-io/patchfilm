@@ -1,4 +1,4 @@
-import { fit, highlight, xml } from './text.mjs'
+import { fit, highlight, replacementStart, xml } from './text.mjs'
 
 const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace'
 const sans = 'Inter, Helvetica Neue, Arial, sans-serif'
@@ -12,8 +12,9 @@ function count(rows, kind) {
 }
 
 // Pair a replacement only when the removed and added blocks have the same
-// size. Skip ambiguous matches and variable-width glyphs.
-function changes(rows) {
+// size. Only pan a single replacement, never guess across a larger block.
+function changes(rows, margin, columns) {
+  const starts = new Map()
   const spans = new Map()
   let i = 0
   while (i < rows.length) {
@@ -31,6 +32,14 @@ function changes(rows) {
       const right = rows[middle + j]
       const a = left.text
       const b = right.text
+      if (i - middle === 1) {
+        const from = replacementStart(a.slice(margin), b.slice(margin),
+          columns - (left.noNewline ? 9 : 0), columns - (right.noNewline ? 9 : 0))
+        if (from) {
+          starts.set(left, from)
+          starts.set(right, from)
+        }
+      }
       if (a.length + b.length > 512 || /[^\u0020-\u007e]/u.test(a + b)) continue
       let head = 0
       let tail = 0
@@ -43,13 +52,12 @@ function changes(rows) {
       }
     }
   }
-  return spans
+  return { spans, starts }
 }
 
 // Keep the same font size and indentation as a line moves from frame to frame.
 export function layout(model, p) {
   const { rows, file, document: doc, example, warnings } = model
-  const spans = changes(rows)
   const toShow = rows.filter(row => row.text.trim())
   const margin = Math.min(256, ...toShow.map(row => row.text.search(/\S/)))
   let clipped = false
@@ -69,6 +77,8 @@ export function layout(model, p) {
   const maxWidth = Math.max(1, ...lineWidths)
   const font = Math.max(18, Math.min(29, Math.floor(1580 / maxWidth)))
   const columns = Math.floor(1580 / font)
+  const { spans, starts } = changes(rows, margin, columns)
+  if (starts.size) clipped = true
   const { before, after, command } = doc
   const stats = `−${count(rows, 'del')}   +${count(rows, 'add')}`
   const range = model.maxStart > 1 ? `Rows ${model.start}–${model.start + rows.length - 1} of ${model.length}` : ''
@@ -89,14 +99,17 @@ export function layout(model, p) {
     const color = edit ? p[kind] : p.muted
     const n = stage === 0 || kind === 'del' ? row.old : row.new
     const raw = row.text.slice(isExample ? 0 : margin)
-    const source = excerpt(raw, columns - (row.noNewline ? 9 : 0))
+    const start = starts.get(row) || 0
+    const source = excerpt(start ? '…' + raw.slice(start) : raw, columns - (row.noNewline ? 9 : 0))
     const sign = kind === 'add' ? '+' : '−'
     const textY = Math.round(y + font * 0.34)
     const endMark = row.noNewline ? `<tspan fill="${p.muted}"> [no EOL]</tspan>` : ''
     const body = highlight(source.text, p) + endMark
     const span = spans.get(row)
-    const mark = span && span.head >= margin && span.head + span.size - margin <= source.cells - Number(source.clipped)
-      ? `<rect class="pfMark" x="${200 + (span.head - margin) * font * 0.605}" y="${y - 16}" width="${span.size * font * 0.605 + 4}" height="32" fill="${color}" fill-opacity=".29" rx="4"/>`
+    // Inline marks are ASCII-only. Account for the leading ellipsis.
+    const offset = start ? margin + start - 1 : margin
+    const mark = span && span.head >= offset && span.head + span.size - offset <= source.cells - Number(source.clipped)
+      ? `<rect class="pfMark" x="${200 + (span.head - offset) * font * 0.605}" y="${y - 16}" width="${span.size * font * 0.605 + 4}" height="32" fill="${color}" fill-opacity=".29" rx="4"/>`
       : ''
     // Set an explicit advance for long lines to keep fallback fonts inside
     // the frame. Short lines use natural shaping for scripts such as Arabic.
