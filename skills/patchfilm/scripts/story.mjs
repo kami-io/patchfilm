@@ -63,7 +63,6 @@ function numberedRows(hunk) {
 
 function chooseWindow(rows) {
   const change = rows.findIndex(row => row.kind !== 'ctx')
-  if (change < 0) throw new Error('Choose a hunk with an addition or deletion.')
   let boundary = change
   while (rows[boundary]?.kind === 'del') boundary++
   let end = boundary
@@ -75,6 +74,10 @@ function chooseWindow(rows) {
   }
   const pad = end - change < MAX_ROWS ? 1 : 0
   return Math.max(0, Math.min(change - pad, max))
+}
+
+function hasChanges(hunk) {
+  return hunk.lines.some(row => row.kind !== 'ctx')
 }
 
 function choicesFor(hunks) {
@@ -97,16 +100,20 @@ export function prepare(input) {
   if (!themes.includes(theme)) throw new Error(`Choose a theme: ${themes.join(', ')}.`)
   integer(duration, 'Duration in seconds', 3, 30)
   const hunks = parsePatch(patch)
-  const first = hunks.findIndex(h => h.lines.some(row => row.kind !== 'ctx'))
+  const first = hunks.findIndex(hasChanges)
   const hunk = integer(input.hunk ?? Math.max(1, first + 1), 'Hunk', 1, hunks.length)
   const selected = hunks[hunk - 1]
+  if (!hasChanges(selected)) throw new Error('Choose a hunk with an addition or deletion.')
   const rows = numberedRows(selected)
   const maxStart = Math.max(1, rows.length - MAX_ROWS + 1)
   const start = integer(input.start ?? chooseWindow(rows) + 1, 'First row', 1, maxStart)
   const visible = rows.slice(start - 1, start - 1 + MAX_ROWS)
   const file = clean(selected.file || 'patch')
   const basename = file.split(/[\\/]/).pop() || 'patch'
-  const title = field(input.title, 'Title', 100) || `Update ${basename.slice(0, 75).toWellFormed()}`
+  // Keep the derived name out of the editable document. A later selection
+  // must not carry a different file's name into a preview or download.
+  const title = field(input.title, 'Title', 100)
+  const displayTitle = title || `Update ${basename.slice(0, 75).toWellFormed()}`
   const command = field(input.command, 'Command', 160)
   const before = field(input.before, 'Before output', 160)
   const after = field(input.after, 'After output', 160)
@@ -121,6 +128,7 @@ export function prepare(input) {
   if (example.length > MAX_ROWS) throw new Error(`The example can contain up to ${MAX_ROWS} lines.`)
   const reproFile = field(input.reproFile, 'Example name', 120)
   const warnings = []
+  if (repro && !example.length) warnings.push('Empty example ignored. Showing the code in the outer scenes.')
   if (rows.length > visible.length) {
     warnings.push(`Excerpt shows rows ${start}–${start + visible.length - 1} of ${rows.length}.`)
   }
@@ -147,7 +155,8 @@ export function prepare(input) {
   return {
     document: { version: 1, patch, title, command, before, after, theme, duration, hunk, start, repro, reproFile },
     example,
-    choices: choicesFor(hunks),
+    displayTitle,
+    choices: choicesFor(hunks).map((choice, i) => ({ ...choice, selectable: hasChanges(hunks[i]) })),
     file,
     start,
     maxStart,

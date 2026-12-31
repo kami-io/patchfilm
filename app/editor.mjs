@@ -91,6 +91,7 @@ function update(options = {}) {
   $('plus').disabled = duration >= 30
   $('fileLabel').hidden = !data.repro.trim()
   $('error').hidden = $('notice').hidden = true
+  $('title').placeholder = 'What changed?'
   $('hunkBox').hidden = $('startBox').hidden = true
   $('origin').hidden = example !== 'lit' || fields.some(key =>
     data[key] !== (examples.lit[key] || ''))
@@ -99,9 +100,14 @@ function update(options = {}) {
     film = compose({ ...data, theme, duration, hunk, start })
     const { choices, maxStart, warnings } = film
     hunk = film.document.hunk
+    if (!data.title) $('title').placeholder = film.displayTitle
     if (choices.length > 1) {
-      $('hunk').replaceChildren(...choices.map((item, i) =>
-        new Option(`${i + 1}. ${item.file} +${item.new}`, String(i + 1), false, i + 1 === hunk)))
+      $('hunk').replaceChildren(...choices.map((item, i) => {
+        const label = `${i + 1}. ${item.file} +${item.new}`
+        const option = new Option(item.selectable ? label : label + ' (context only)', String(i + 1), false, i + 1 === hunk)
+        option.disabled = !item.selectable
+        return option
+      }))
       $('hunkBox').hidden = false
     }
     if (maxStart > 1) {

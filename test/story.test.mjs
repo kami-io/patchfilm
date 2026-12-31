@@ -171,3 +171,28 @@ test('a change to the final newline remains visible in the affected scene', () =
   assert.doesNotMatch(film.svg('after'), /\[no EOL\]/)
   assert.ok(film.warnings.some(w => w.includes('final newline')))
 })
+
+test('automatic titles follow the hunk across imports, saves and reloads', () => {
+  const patch = '--- a/draft.txt\n+++ b/draft.txt\n' + change + '\n' + two
+  const first = compose({ version: 1, patch })
+  assert.equal(first.document.title, '')
+  assert.match(first.svg(), /Update draft\.txt/)
+  const second = compose({ ...JSON.parse(JSON.stringify(first.document)), hunk: 2 })
+  assert.equal(second.displayTitle, 'Update file.js')
+  assert.doesNotMatch(second.svg(), /draft/)
+  assert.equal(compose({ ...second.document, title: 'Custom' }).displayTitle, 'Custom')
+})
+
+test('context-only hunks keep their numbers but cannot be selected in the editor', () => {
+  const patch = '@@ -1 +1 @@\n same\n' + change
+  assert.deepEqual(prepare({ patch }).choices.map(c => c.selectable), [false, true])
+  assert.throws(() => prepare({ patch, hunk: 1, start: 1 }), /addition or deletion/)
+})
+
+test('line fitting reserves space for the end marker before choosing the font', () => {
+  const patch = '@@ -1 +1 @@\n-const result = computeValue(input, options, old)\n\\ No newline at end of file\n+const result = computeValue(input, options, new)'
+  const film = compose({ patch })
+  assert.match(film.svg('patch'), /old/)
+  assert.match(film.svg('patch'), /new/)
+  assert.doesNotMatch(film.svg('patch'), /…/)
+})

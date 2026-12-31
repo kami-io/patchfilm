@@ -59,11 +59,12 @@ export function layout(model, p) {
     return result
   }
 
-  const title = excerpt(doc.title, 39)
+  const title = excerpt(model.displayTitle, 39)
   const titleSize = Math.min(60, Math.floor(1130 / Math.max(1, title.cells)))
   const filename = excerpt(file, 54, true)
   const sampleName = example.length ? excerpt(doc.reproFile || 'Example', 54, true) : null
-  const lineWidths = rows.map(row => fit(row.text.slice(margin), 86).cells)
+  const lineWidths = rows.map(row =>
+    fit(row.text.slice(margin), 86).cells + (row.noNewline ? 9 : 0))
   lineWidths.push(...example.map(row => fit(row.text, 86).cells))
   const maxWidth = Math.max(1, ...lineWidths)
   const font = Math.max(18, Math.min(29, Math.floor(1580 / maxWidth)))
@@ -88,7 +89,7 @@ export function layout(model, p) {
     const color = edit ? p[kind] : p.muted
     const n = stage === 0 || kind === 'del' ? row.old : row.new
     const raw = row.text.slice(isExample ? 0 : margin)
-    const source = excerpt(raw, columns - (row.noNewline ? 10 : 0))
+    const source = excerpt(raw, columns - (row.noNewline ? 9 : 0))
     const sign = kind === 'add' ? '+' : '−'
     const textY = Math.round(y + font * 0.34)
     const endMark = row.noNewline ? `<tspan fill="${p.muted}"> [no EOL]</tspan>` : ''

@@ -57,7 +57,7 @@ async function raster(film, asGif, at, onProgress, signal) {
 }
 
 export function exportPanel({ film, position, dialog, panel, notify, saved }) {
-  const basename = film.document.title.normalize('NFKC').toLowerCase()
+  const basename = film.displayTitle.normalize('NFKC').toLowerCase()
     .replace(/[^\p{Letter}\p{Number}]+/gu, '-').slice(0, 54).replace(/^-+|-+$/g, '') || 'patchfilm'
   const instructions = document.createElement('p')
   instructions.textContent = 'Check for private paths, tokens and personal data before sharing.'

@@ -8,7 +8,7 @@ export function compose(input) {
   const model = prepare(input)
   const p = palettes[model.document.theme]
   const { heading, scenes } = layout(model, p)
-  const { title, theme, duration } = model.document
+  const { theme, duration } = model.document
   const description = [fit(model.file, 54, true).text, 'Code change', model.maxStart > 1 ? 'excerpt' : ''].filter(Boolean).join(' · ')
   const base = landscape(theme) + heading
   const track = `<path d="M64 672H1216" stroke="${p.ink}" stroke-opacity=".22" stroke-width="4"/>`
@@ -28,7 +28,7 @@ export function compose(input) {
       return `<g data-layer="${i}" class="pf${i}">${scene}</g>`
     }).join('\n')
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="pfTitle pfDesc">
-<title id="pfTitle">${xml(fit(title, 39).text)}</title>
+<title id="pfTitle">${xml(fit(model.displayTitle, 39).text)}</title>
 <desc id="pfDesc">${xml(description)}</desc>
 ${animated ? animation(duration) : ''}
 ${sample(base + layers, at)}
