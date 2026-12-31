@@ -27,6 +27,8 @@ A counter displays a dash when the value is zero. Two characters fix it. The [ni
 3. In **Evidence**, add the check and the results you observed. To keep the input on screen before and after the edit, add a short example.
 4. Choose a theme, scrub through the three scenes and export.
 
+Focus a player control and press `1` for **Before**, `2` for **Patch** or `3` for **After**. The film pauses at that scene. You can still type numbers in the editor.
+
 | Export | Best for |
 | --- | --- |
 | Animated SVG | A scalable README illustration with a static diff fallback |

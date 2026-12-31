@@ -15,10 +15,12 @@ Use Node.js 20 or newer. Locate `scripts/patchfilm.mjs` relative to **this SKILL
 4. Choose one small hunk that explains the result. List hunks before picking a number. For a large diff, narrow it to one path with `-- path/to/file`.
 
 ```sh
-git --no-pager diff --no-ext-diff --no-textconv --no-color | node "$PF" --list
+git --no-pager diff --no-ext-diff --no-textconv --no-color | node "$PF" --list --json
 ```
 
-You can also run `node "$PF" change.diff --list`. Use UTF-8 input. Windows PowerShell 5.1 can recode pipes and `>` redirection. Let Git write UTF-8 directly with `git diff --no-color --output=change.diff` using a fresh path. Use `--help` for the complete option list.
+Read the JSON array in patch order. Each entry gives the file path (`file`), starting line numbers (`old` and `new`) and a one-based `hunk` number. Pass that number to `--hunk` with the same input. For a saved diff, run `node "$PF" change.diff --list --json`. Omit `--json` for the tab-separated list.
+
+Use UTF-8 input. Windows PowerShell 5.1 can recode pipes and `>` redirection. Let Git write UTF-8 directly with `git diff --no-color --output=change.diff` using a fresh path. Use `--help` for the complete option list.
 
 ## Make the film
 
