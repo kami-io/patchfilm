@@ -486,7 +486,7 @@ function parseHunkBody(lines, startIndex, oldCount, newCount) {
   return { hunkLines, nextIndex: i };
 }
 
-export function parsePatch(text) {
+function parsePatchInternal(text, collectMeta = false) {
   if (typeof text !== 'string') {
     throw new TypeError('Patch input must be a string.');
   }
@@ -501,11 +501,14 @@ export function parsePatch(text) {
 
   const lines = splitLinesBounded(normalized, MAX_LINES);
   const hunks = [];
+  const meta = collectMeta ? [] : null;
 
   let mode = 'preamble';
   let inCommitPreamble = false;
   let preambleGitDiffIndex;
   let currentFile = null;
+  let currentHeaderStart = -1;
+  let currentHeaderClean = false;
   let currentGitDiffLine = null;
   let i = 0;
 
@@ -533,9 +536,15 @@ export function parsePatch(text) {
         continue;
       }
       if (line.startsWith('--- ') && i + 1 < lines.length && lines[i + 1].startsWith('+++ ')) {
-        const oldInfo = parseHeaderPath(line.slice(4));
-        const newInfo = parseHeaderPath(lines[i + 1].slice(4));
+        const oldRest = line.slice(4);
+        const newRest = lines[i + 1].slice(4);
+        const oldInfo = parseHeaderPath(oldRest);
+        const newInfo = parseHeaderPath(newRest);
         currentFile = resolveDisplayPath(oldInfo, newInfo, null);
+        if (collectMeta) {
+          currentHeaderStart = i;
+          currentHeaderClean = isCleanFileHeader(oldRest, newRest, oldInfo, newInfo, currentFile);
+        }
         currentGitDiffLine = null;
         mode = 'file-ready';
         i += 2;
@@ -599,9 +608,15 @@ export function parsePatch(text) {
 
     if (line.startsWith('--- ')) {
       if (i + 1 < lines.length && lines[i + 1].startsWith('+++ ')) {
-        const oldInfo = parseHeaderPath(line.slice(4));
-        const newInfo = parseHeaderPath(lines[i + 1].slice(4));
+        const oldRest = line.slice(4);
+        const newRest = lines[i + 1].slice(4);
+        const oldInfo = parseHeaderPath(oldRest);
+        const newInfo = parseHeaderPath(newRest);
         currentFile = resolveDisplayPath(oldInfo, newInfo, currentGitDiffLine);
+        if (collectMeta) {
+          currentHeaderStart = i;
+          currentHeaderClean = isCleanFileHeader(oldRest, newRest, oldInfo, newInfo, currentFile);
+        }
         currentGitDiffLine = null;
         mode = 'file-ready';
         i += 2;
@@ -658,6 +673,17 @@ export function parsePatch(text) {
         label: header.label,
         lines: hunkLines,
       });
+      if (collectMeta) {
+        meta.push({
+          hasHeader: currentFile !== null,
+          oldIsNull: currentFile === null ? false : currentFile.oldIsNull,
+          newIsNull: currentFile === null ? false : currentFile.newIsNull,
+          headerStart: currentFile === null ? -1 : currentHeaderStart,
+          headerClean: currentFile === null ? true : currentHeaderClean,
+          hunkStart: i,
+          hunkEnd: nextIndex,
+        });
+      }
 
       mode = 'file-ready';
       i = nextIndex;
@@ -711,5 +737,90 @@ export function parsePatch(text) {
     throw new Error('No displayable hunks found in patch.');
   }
 
-  return hunks;
+  return { hunks, meta, lines };
+}
+
+const GIT_ESCAPES = { 7: 'a', 8: 'b', 9: 't', 10: 'n', 11: 'v', 12: 'f', 13: 'r', 34: '"', 92: '\\' };
+
+function isCleanFileHeader(oldRest, newRest, oldInfo, newInfo, resolved) {
+  if (oldRest.slice(oldInfo.rawToken.length).trim() || newRest.slice(newInfo.rawToken.length).trim()) {
+    return false;
+  }
+  if (resolved.oldIsNull || resolved.newIsNull) return true;
+  if (
+    oldInfo.path.startsWith('a/') &&
+    oldInfo.path.length > 2 &&
+    newInfo.path.startsWith('b/') &&
+    newInfo.path.length > 2
+  ) {
+    return oldInfo.path.slice(2) === resolved.file;
+  }
+  return oldInfo.path === newInfo.path;
+}
+
+function isMinimalSingleHunk(lines, meta) {
+  if (meta.length !== 1) return false;
+  const info = meta[0];
+  if (info.hasHeader && !info.headerClean) return false;
+  for (let k = 0; k < lines.length; k++) {
+    if (k >= info.hunkStart && k < info.hunkEnd) continue;
+    if (info.hasHeader && k >= info.headerStart && k < info.headerStart + 2) continue;
+    if (lines[k] !== '') return false;
+  }
+  return true;
+}
+
+function formatHeaderPath(prefix, file) {
+  const full = prefix + file;
+  if (!/[\x00-\x1f\x7f"\\]| $/.test(full)) return full;
+  let out = '"';
+  for (let i = 0; i < full.length; i++) {
+    const code = full.charCodeAt(i);
+    if (GIT_ESCAPES[code]) out += '\\' + GIT_ESCAPES[code];
+    else if (code < 0x20 || code === 0x7f) out += '\\' + code.toString(8).padStart(3, '0');
+    else out += full[i];
+  }
+  return out + '"';
+}
+
+function formatHunkPatch(hunk, info) {
+  const out = [];
+  if (info.hasHeader) {
+    out.push(`--- ${info.oldIsNull ? '/dev/null' : formatHeaderPath('a/', hunk.file)}`);
+    out.push(`+++ ${info.newIsNull ? '/dev/null' : formatHeaderPath('b/', hunk.file)}`);
+  }
+  let oldCount = 0;
+  let newCount = 0;
+  for (let i = 0; i < hunk.lines.length; i++) {
+    if (hunk.lines[i].kind !== 'add') oldCount++;
+    if (hunk.lines[i].kind !== 'del') newCount++;
+  }
+  const range = (s, c) => (c === 1 ? String(s) : `${s},${c}`);
+  const head = `@@ -${range(hunk.oldStart, oldCount)} +${range(hunk.newStart, newCount)} @@`;
+  out.push(hunk.label ? `${head} ${hunk.label}` : head);
+  for (let i = 0; i < hunk.lines.length; i++) {
+    const row = hunk.lines[i];
+    out.push((row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' ') + row.text);
+    if (row.noNewline) out.push('\\ No newline at end of file');
+  }
+  for (let i = 0; i < out.length - 1; i++) {
+    if (out[i].endsWith('\r')) out[i] += '\r';
+  }
+  return out.join('\n');
+}
+
+export function parsePatch(text) {
+  return parsePatchInternal(text, false).hunks;
+}
+
+export function extractHunkPatch(text, hunkNumber = 1) {
+  const { hunks, meta, lines } = parsePatchInternal(text, true);
+  if (!Number.isInteger(hunkNumber) || hunkNumber < 1 || hunkNumber > hunks.length) {
+    throw new RangeError(`Hunk must be a whole number from 1 to ${hunks.length}.`);
+  }
+  const patch = formatHunkPatch(hunks[hunkNumber - 1], meta[hunkNumber - 1]);
+  if (exceedsUtf8Limit(patch, MAX_INPUT_BYTES)) {
+    throw new Error('Focused hunk exceeds the 1 MiB UTF-8 size limit.');
+  }
+  return { patch, trimmed: !isMinimalSingleHunk(lines, meta) };
 }

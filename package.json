@@ -1,6 +1,6 @@
 {
   "name": "patchfilm",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn a Git diff and observed results into an animated SVG for a README or pull request.",
   "type": "module",
   "license": "MIT",

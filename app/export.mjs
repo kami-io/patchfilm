@@ -1,5 +1,6 @@
 import { createGif } from './gif.mjs'
 import { icon } from './icons.mjs'
+import { focusDocument } from '../skills/patchfilm/scripts/story.mjs'
 
 const fileTypes = [
   ['svg', 'Animated SVG', 'Sharp at any size. Ideal for a GitHub README.', 'film'],
@@ -59,19 +60,39 @@ async function raster(film, asGif, at, onProgress, signal) {
 export function exportPanel({ film, position, dialog, panel, notify, saved }) {
   const basename = film.displayTitle.normalize('NFKC').toLowerCase()
     .replace(/[^\p{Letter}\p{Number}]+/gu, '-').slice(0, 54).replace(/^-+|-+$/g, '') || 'patchfilm'
+  let focused = null
+  let focusedUnavailable = false
+  try {
+    const candidate = focusDocument(film.document)
+    if (candidate.trimmed) focused = candidate.document
+  } catch {
+    focusedUnavailable = true
+  }
+  const choices = focused
+    ? [...fileTypes, ['focused-json', 'Selected hunk project', 'Keeps this file path, full hunk (including offscreen lines) and all evidence. Full project stays unsaved.', 'diff']]
+    : fileTypes
   const instructions = document.createElement('p')
   instructions.textContent = 'Check for private paths, tokens and personal data before sharing.'
   panel.append(instructions)
-  for (const [type, name, description, glyph] of fileTypes) {
+  if (focusedUnavailable) {
+    const note = document.createElement('p')
+    note.textContent = 'Selected hunk project is unavailable because the single-hunk diff exceeds the 1 MiB limit. Editable project includes the entire input diff and all fields.'
+    panel.append(note)
+  }
+  for (const [type, name, description, glyph] of choices) {
+    const ext = type === 'focused-json' ? 'json' : type
     const button = document.createElement('button')
     button.className = 'choice'
-    button.innerHTML = `${icon(glyph)}<span>${name}<small>${description}</small></span><strong>.${type}</strong>`
+    button.innerHTML = `${icon(glyph)}<span>${name}<small>${description}</small></span><strong>.${ext}</strong>`
     button.onclick = async () => {
-      const file = `${basename}.${type}`
-      if (type === 'json' || type === 'svg') {
-        const blob = type === 'json'
-          ? new Blob([JSON.stringify(film.document, null, 2) + '\n'], { type: 'application/json' })
-          : new Blob([film.svg()], { type: 'image/svg+xml;charset=utf-8' })
+      const file = type === 'focused-json'
+        ? `${basename}-hunk${film.choices.length > 1 ? `-${film.document.hunk}` : ''}.json`
+        : `${basename}.${type}`
+      if (type === 'json' || type === 'focused-json' || type === 'svg') {
+        const payload = type === 'focused-json' ? focused : film.document
+        const blob = type === 'svg'
+          ? new Blob([film.svg()], { type: 'image/svg+xml;charset=utf-8' })
+          : new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' })
         save(blob, file)
         if (type === 'json') saved()
         dialog.close()

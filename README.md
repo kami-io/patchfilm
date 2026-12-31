@@ -34,9 +34,12 @@ Focus a player control and press `1` for **Before**, `2` for **Patch** or `3` fo
 | Animated SVG | A scalable README illustration with a static diff fallback |
 | Animated GIF | A chat or issue tracker that strips SVG animation, 800 × 450 |
 | PNG | A single frame at the playhead, 1280 × 720 |
-| Project JSON | Reopening a draft in the editor or CLI |
+| Editable project (JSON) | Saving the full diff and all fields so you can resume editing |
+| Selected hunk project (JSON) | Sharing one editable change from a larger diff |
 
-The editor works in memory and loads its own assets. Your diff stays on your device. **Project JSON includes the entire input patch**, even when the image shows one hunk. Check paths, source text and results before sharing anything. The command field is a label. PatchFilm never runs it or infers whether a test passed.
+**Sharing one change?** Choose **Export → Selected hunk project** when the diff has other hunks or metadata. The file keeps the selected path, the entire hunk (including lines outside the preview) and your evidence. Use **Editable project** separately to save the full input.
+
+The editor works in memory. Your diff stays on your device. Check paths, source text and results before sharing. PatchFilm treats the command as a label. It never runs the command or infers whether a test passed.
 
 ## Work offline
 
@@ -46,7 +49,7 @@ Download [patchfilm.html](https://github.com/kami-io/patchfilm/releases/latest/d
 
 ## CLI
 
-Use Node.js 20 or newer. The CLI has no package dependencies and outputs SVG. Try the built-in example directly from GitHub.
+Use Node.js 20 or newer. The CLI has no package dependencies and writes SVG by default. Try the built-in example directly from GitHub.
 
 ```sh
 npx --yes github:kami-io/patchfilm --demo -o example.svg
@@ -65,9 +68,11 @@ For your own changes, set `PF` to the absolute path of `skills/patchfilm/scripts
 git diff --no-color --output=change.diff
 node "$PF" change.diff --list
 node "$PF" change.diff --list --json
-node "$PF" change.diff --hunk 1 --title "Count only completed tasks" -o change.svg
+node "$PF" change.diff --hunk 1 --export-hunk -o hunk.json
+node "$PF" --story hunk.json --title "Count only completed tasks" -o change.svg
 ```
-Use `--list --json` for scripts that need structured hunk information. It writes a JSON array to stdout with `hunk` (numbered from 1), `file`, `old` and `new` fields in the existing hunk order. The `--json` option requires `--list`.
+
+`--list --json` prints an array in patch order with `hunk` (numbered from 1), `file`, `old` and `new`. The `--json` flag requires `--list`. To pass a single change to a reviewer, use `--export-hunk`. They can open the resulting file in the editor or render it with `--story`.
 
 A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o staged.svg` reads staged changes. On Windows PowerShell 5.1, prefer Git’s `--output` and PatchFilm’s `-o` to avoid text recoding. PatchFilm refuses to overwrite an existing output file.
 
@@ -78,6 +83,7 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 | --- | --- |
 | `--list` | Print hunk numbers, paths and starting line numbers |
 | `--json` | Print the hunk list as a JSON array. Requires `--list` |
+| `--export-hunk` | Write a version 1 JSON containing only the selected hunk to stdout or `-o` |
 | `--hunk N`, `--start N` | Select a hunk and the first row of a longer excerpt, both numbered from 1 |
 | `--title TEXT` | Title up to 100 characters. Aim for 39 display cells or fewer |
 | `--command TEXT` | Name the check or command |
@@ -87,7 +93,7 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 | `--theme NAME` | `ember`, `lagoon`, `paper` or `mono` |
 | `--frame STAGE` | Export a still of `before`, `patch` or `after` |
 | `--story FILE` | Read an editable version 1 document. CLI flags override its choices |
-| `-o FILE`, `--out FILE` | Create a new SVG. Omit for stdout |
+| `-o FILE`, `--out FILE` | Create a new SVG or JSON file. Omit for stdout |
 | `--help` | Print usage |
 
 Use one UTF-8 unified diff with textual hunks. The limits are 1 MiB, 30,000 lines and 2,000 hunks. Use a single commit or a comparison between two commits. Combined merge diffs, terminal color codes and a series of commits are unsupported. Binary content has no visible text hunk.

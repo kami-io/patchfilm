@@ -23,6 +23,8 @@ Run `npm run portable` to produce `dist/patchfilm.html` and `dist/SHA256SUMS`. T
 
 To check a build, disconnect from the network and open the HTML file from a different directory. Try the Lit example, export all four formats and reopen the saved JSON. Compare its animated SVG with `media/lit.svg`.
 
+Then open a diff with two files and select the second file. Export **Selected hunk project**. Reopen it and check that the first file is absent and the evidence still matches. Export **Editable project** from the original tab to keep both files.
+
 To package only the skill and the CLI from a clean release commit, run `git archive --format=zip --prefix=patchfilm/ --add-file=LICENSE --output=dist/patchfilm-skill.zip HEAD:skills/patchfilm` from the project root after the portable build.
 
 ## Find the code

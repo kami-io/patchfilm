@@ -1,4 +1,4 @@
-import { parsePatch } from './patch.mjs'
+import { parsePatch, extractHunkPatch } from './patch.mjs'
 
 export const themes = ['ember', 'lagoon', 'paper', 'mono']
 export const stages = ['before', 'patch', 'after']
@@ -86,6 +86,12 @@ function choicesFor(hunks) {
 
 export function listHunks(patch) {
   return choicesFor(parsePatch(patch))
+}
+
+export function focusDocument(input) {
+  const model = prepare(input)
+  const { patch, trimmed } = extractHunkPatch(model.document.patch, model.document.hunk)
+  return { document: { ...model.document, patch, hunk: 1 }, trimmed }
 }
 
 export function prepare(input) {
