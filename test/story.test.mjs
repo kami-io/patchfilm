@@ -259,3 +259,64 @@ test('a missing final newline leaves room for its marker in a shifted pair', () 
   assert.match(film.svg('after'), /…x+new/)
   assert.doesNotMatch(film.svg('after'), /\[no EOL\]/)
 })
+
+test('clipped edit blocks at either window edge do not guess change pairs', () => {
+  const prefix = 'p'.repeat(120)
+  const rendered = (film, stage) => Array.from(film.svg(stage).matchAll(/<text x="202"[^>]*>(.*?)<\/text>/g),
+    match => match[1].replace(/<[^>]*>/g, ''))
+  const docKeys = ['version', 'patch', 'title', 'command', 'before', 'after', 'theme', 'duration', 'hunk', 'start', 'repro', 'reproFile']
+
+  const cases = [
+    // 2:1 clipped at top (first deletion hidden above row 2)
+    { patch: `@@ -1,8 +1,7 @@\n-out\n-${prefix}old\n+${prefix}new` + '\n ctx'.repeat(6), start: 2 },
+    // 1:2 clipped at bottom (second addition hidden below row 8)
+    { patch: '@@ -1,7 +1,8 @@' + '\n ctx'.repeat(6) + `\n-${prefix}old\n+${prefix}new\n+end`, start: 1 },
+    // Short-line clipped 2:1 and 1:2 must not invent inline marks either
+    { patch: '@@ -1,8 +1,7 @@\n-out\n-const value = old\n+const value = new' + '\n ctx'.repeat(6), start: 2 },
+    { patch: '@@ -1,7 +1,8 @@' + '\n ctx'.repeat(6) + '\n-const value = old\n+const value = new\n+end', start: 1 },
+    // 5:5 centered by default (4 del + 4 add visible) must not pair shifted rows
+    { patch: ['@@ -1,5 +1,5 @@', ...Array.from({ length: 5 }, (_, i) => `-item ${i} old`),
+      ...Array.from({ length: 5 }, (_, i) => `+item ${i} new`)].join('\n') },
+  ]
+  for (const input of cases) {
+    const film = compose(input)
+    assert.deepEqual(Object.keys(film.document), docKeys)
+    assert.equal(film.rows.length, 8)
+    for (const stage of stages) {
+      assert.equal(rendered(film, stage).some(line => line.startsWith('…')), false)
+    }
+    assert.doesNotMatch(film.svg('patch'), /class="pfMark"/)
+  }
+
+  // An unclipped pair in the same window as a clipped edit block still focuses normally.
+  const mixed = compose({
+    patch: `@@ -1,6 +1,7 @@\n-${prefix}alpha\n+${prefix}bravo` + '\n ctx'.repeat(4) + `\n-${prefix}old\n+${prefix}new\n+end`,
+  })
+  const lines = rendered(mixed, 'patch')
+  assert.match(lines[0], /^….*alpha$/)
+  assert.match(lines[1], /^….*bravo$/)
+  assert.equal(lines[6].startsWith('…'), false)
+  assert.equal(lines[7].startsWith('…'), false)
+  assert.equal((mixed.svg('patch').match(/class="pfMark"/g) || []).length, 2)
+})
+
+test('focused pairs at either window edge stay panned when adjacent to context', () => {
+  const prefix = 'p'.repeat(120)
+  const rendered = (film, stage) => Array.from(film.svg(stage).matchAll(/<text x="202"[^>]*>(.*?)<\/text>/g),
+    match => match[1].replace(/<[^>]*>/g, ''))
+  const cases = [
+    // Context hidden above row 2; rows 2-3 are a true 1:1 replacement.
+    { patch: `@@ -1,8 +1,8 @@\n ctx0\n-${prefix}old\n+${prefix}new` + '\n ctx'.repeat(6), start: 2, pairAt: 0 },
+    // Context hidden below row 8; rows 7-8 are a true 1:1 replacement.
+    { patch: '@@ -1,8 +1,8 @@' + '\n ctx'.repeat(6) + `\n-${prefix}old\n+${prefix}new\n ctx9`, start: 1, pairAt: 6 },
+  ]
+  for (const { patch, start, pairAt } of cases) {
+    const film = compose({ patch, start })
+    const lines = rendered(film, 'patch')
+    assert.match(lines[pairAt], /^….*old$/)
+    assert.match(lines[pairAt + 1], /^….*new$/)
+    assert.equal(rendered(film, 'before')[pairAt], lines[pairAt])
+    assert.equal(rendered(film, 'after')[pairAt], lines[pairAt + 1])
+    assert.equal((film.svg('patch').match(/class="pfMark"/g) || []).length, 2)
+  }
+})

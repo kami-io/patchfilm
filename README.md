@@ -98,7 +98,9 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 
 Use one UTF-8 unified diff with textual hunks. The limits are 1 MiB, 30,000 lines and 2,000 hunks. Use a single commit or a comparison between two commits. Combined merge diffs, terminal color codes and a series of commits are unsupported. Binary content has no visible text hunk.
 
-A film shows one window of up to eight diff rows. Counts refer to what you see. Long lines and labels may end in an ellipsis. Warnings go to stderr. Choose a smaller example if clipping hides the relevant change.
+A film shows up to eight diff rows at a time. Counts refer to what you see. If two long lines differ only near the end, PatchFilm shifts both lines together so you can see the first change in Before, Patch and After. A leading `…` marks the hidden prefix. The editable project keeps the full lines.
+
+This works for one removed line followed by one added line. Larger blocks keep their left edge, even if part of the block falls outside the eight rows. Check the preview for ellipses before sharing. The CLI writes clipping warnings to stderr.
 
 The [version 1 documents](examples/) are ordinary JSON. Only `version` and `patch` are required for an imported file. `repro` is the example text itself and `reproFile` is its display name. Other fields follow the CLI names. Import files up to 8 MiB.
 

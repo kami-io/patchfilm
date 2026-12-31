@@ -12,8 +12,9 @@ function count(rows, kind) {
 }
 
 // Pair a replacement only when the removed and added blocks have the same
-// size. Only pan a single replacement, never guess across a larger block.
-function changes(rows, margin, columns) {
+// size and neither end is clipped by the excerpt window. Only pan a single
+// replacement, never guess across a larger block.
+function changes(rows, margin, columns, beforeKind, afterKind) {
   const starts = new Map()
   const spans = new Map()
   let i = 0
@@ -27,6 +28,7 @@ function changes(rows, margin, columns) {
     const middle = i
     while (rows[i]?.kind === 'add') i++
     if (i - middle !== middle - start) continue
+    if ((start === 0 && beforeKind === 'del') || (i === rows.length && afterKind === 'add')) continue
     for (let j = 0; j < i - middle; j++) {
       const left = rows[start + j]
       const right = rows[middle + j]
@@ -57,7 +59,7 @@ function changes(rows, margin, columns) {
 
 // Keep the same font size and indentation as a line moves from frame to frame.
 export function layout(model, p) {
-  const { rows, file, document: doc, example, warnings } = model
+  const { rows, file, document: doc, example, warnings, beforeKind, afterKind } = model
   const toShow = rows.filter(row => row.text.trim())
   const margin = Math.min(256, ...toShow.map(row => row.text.search(/\S/)))
   let clipped = false
@@ -77,7 +79,7 @@ export function layout(model, p) {
   const maxWidth = Math.max(1, ...lineWidths)
   const font = Math.max(18, Math.min(29, Math.floor(1580 / maxWidth)))
   const columns = Math.floor(1580 / font)
-  const { spans, starts } = changes(rows, margin, columns)
+  const { spans, starts } = changes(rows, margin, columns, beforeKind, afterKind)
   if (starts.size) clipped = true
   const { before, after, command } = doc
   const stats = `−${count(rows, 'del')}   +${count(rows, 'add')}`

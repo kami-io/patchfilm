@@ -113,7 +113,10 @@ export function prepare(input) {
   const rows = numberedRows(selected)
   const maxStart = Math.max(1, rows.length - MAX_ROWS + 1)
   const start = integer(input.start ?? chooseWindow(rows) + 1, 'First row', 1, maxStart)
-  const visible = rows.slice(start - 1, start - 1 + MAX_ROWS)
+  const offset = start - 1
+  const visible = rows.slice(offset, offset + MAX_ROWS)
+  const beforeKind = offset > 0 ? rows[offset - 1].kind : null
+  const afterKind = offset + visible.length < rows.length ? rows[offset + visible.length].kind : null
   const file = clean(selected.file || 'patch')
   const basename = file.split(/[\\/]/).pop() || 'patch'
   // Keep the derived name out of the editable document. A later selection
@@ -168,6 +171,8 @@ export function prepare(input) {
     maxStart,
     length: rows.length,
     rows: visible,
+    beforeKind,
+    afterKind,
     warnings,
   }
 }
