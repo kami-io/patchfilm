@@ -56,8 +56,10 @@ For your own changes, set `PF` to the absolute path of `skills/patchfilm/scripts
 ```sh
 git diff --no-color --output=change.diff
 node "$PF" change.diff --list
+node "$PF" change.diff --list --json
 node "$PF" change.diff --hunk 1 --title "Count only completed tasks" -o change.svg
 ```
+Use `--list --json` for scripts that need structured hunk information. It writes a JSON array to stdout with `hunk` (numbered from 1), `file`, `old` and `new` fields in the existing hunk order. The `--json` option requires `--list`.
 
 A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o staged.svg` reads staged changes. On Windows PowerShell 5.1, prefer Git’s `--output` and PatchFilm’s `-o` to avoid text recoding. PatchFilm refuses to overwrite an existing output file.
 
@@ -67,6 +69,7 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 | Option | Meaning |
 | --- | --- |
 | `--list` | Print hunk numbers, paths and starting line numbers |
+| `--json` | Print the hunk list as a JSON array. Requires `--list` |
 | `--hunk N`, `--start N` | Select a hunk and the first row of a longer excerpt, both numbered from 1 |
 | `--title TEXT` | Title up to 100 characters. Aim for 39 display cells or fewer |
 | `--command TEXT` | Name the check or command |

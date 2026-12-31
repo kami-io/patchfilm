@@ -10,6 +10,7 @@ const help = `PatchFilm · Turn a unified diff into an animated SVG
 
   git diff --no-color | patchfilm --title "Keep zero" -o change.svg
   patchfilm change.diff --list
+  patchfilm change.diff --list --json
   patchfilm change.diff --hunk 2 --repro example.js --before '"—"' --after '"0"'
   patchfilm --demo -o example.svg
   patchfilm --story edit.json --frame patch -o poster.svg
@@ -17,6 +18,7 @@ const help = `PatchFilm · Turn a unified diff into an animated SVG
 Supply one diff file, stdin, --story FILE, or --demo.
   -o, --out FILE       Create a new SVG. Default is stdout.
   --list               List the available hunks without rendering an image.
+  --json               Output the hunk list as JSON. Requires --list.
   --hunk N             Choose a hunk, numbered from 1.
   --start N            Start at this row of the hunk (max 8 visible rows).
   --title TEXT         Short headline.
@@ -52,11 +54,15 @@ async function main() {
       out: { type: 'string', short: 'o' },
       demo: { type: 'boolean' },
       list: { type: 'boolean' },
+      json: { type: 'boolean' },
       ...Object.fromEntries(['title', 'before', 'after', 'command', 'theme', 'hunk',
         'start', 'duration', 'story', 'frame', 'repro'].map(key => [key, { type: 'string' }])),
     },
     allowPositionals: true,
   })
+  if (flags.json && !flags.list) {
+    throw new Error('--json requires --list.')
+  }
   if (flags.help) return process.stdout.write(help)
   if (positionals.length + Number(!!flags.demo) + Number(flags.story !== undefined) > 1) {
     throw new Error('Provide exactly one diff, --story file, or --demo.')
@@ -83,6 +89,17 @@ async function main() {
 
   if (flags.list) {
     const choices = listHunks(input.patch)
+    if (flags.json) {
+      const hunks = choices.map((h, i) => ({
+        hunk: i + 1,
+        file: h.file,
+        old: h.old,
+        new: h.new,
+      }))
+      return process.stdout.write(
+        JSON.stringify(hunks, null, 2) + '\n'
+      )
+    }
     for (const [i, h] of choices.entries()) {
       console.log(`${i + 1}\t${h.file}\t-${h.old} +${h.new}`)
     }
