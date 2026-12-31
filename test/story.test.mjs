@@ -208,3 +208,54 @@ test('removing an example removes its filename from the saved project', () => {
     assert.doesNotMatch(compose({ ...saved, repro: 'use(1)' }).svg('before'), /input\.txt/)
   }
 })
+
+test('a late replacement uses the same window and emphasis in all three scenes', () => {
+  const prefix = 'prefix_'.repeat(16)
+  const patch = `@@ -1 +1 @@\n-  ${prefix}false\n+  ${prefix}true`
+  const film = compose({ patch })
+  const lines = stage => Array.from(film.svg(stage).matchAll(/<text x="202"[^>]*>(.*?)<\/text>/g),
+    match => match[1].replace(/<[^>]*>/g, ''))
+  const [before, after] = lines('patch')
+  assert.match(before, /^….*false$/)
+  assert.equal(after, before.slice(0, -5) + 'true')
+  assert.deepEqual(lines('before'), [before])
+  assert.deepEqual(lines('after'), [after])
+  const marks = Array.from(film.svg('patch').matchAll(/class="pfMark"[^>]* x="([^"]+)"/g), m => Number(m[1]))
+  const x = 200 + before.indexOf('false') * 18 * 0.605
+  assert.deepEqual(marks, [x, x])
+  assert.ok(film.warnings.some(w => w.includes('ellipsis')))
+  assert.equal(film.document.patch, patch)
+})
+
+test('long insertions and deletions keep the shared Unicode prefix intact', () => {
+  const prefix = 'e\u0301👩‍💻'.repeat(90)
+  const short = prefix + ')'
+  const long = prefix + 'insert'.repeat(30) + ')'
+  for (const [a, b] of [[short, long], [long, short]]) {
+    const film = compose({ patch: `@@ -1 +1 @@\n-${a}\n+${b}` })
+    for (const [stage, line] of [['before', a], ['after', b]]) {
+      const text = film.svg(stage).match(/<text x="202"[^>]*>(.*?)<\/text>/)[1]
+      assert.match(text, /^…(?:👩‍💻)?(?:e\u0301👩‍💻)+/)
+      if (line === long) assert.match(text, /insert.*…$/)
+      else assert.match(text, /👩‍💻\)$/)
+      assert.ok(film.svg('patch').includes(text))
+    }
+  }
+})
+
+test('unmatched lines and edits already visible at the left edge stay left aligned', () => {
+  const long = 'x'.repeat(120)
+  for (const patch of [`@@ -0,0 +1 @@\n+${long}`, `@@ -1 +1 @@\n-old${long}\n+new${long}`]) {
+    const svg = compose({ patch }).svg('patch')
+    assert.match(svg, /x{70}…/)
+    assert.doesNotMatch(svg, /…x/)
+  }
+})
+
+test('a missing final newline leaves room for its marker in a shifted pair', () => {
+  const prefix = 'x'.repeat(80)
+  const film = compose({ patch: `@@ -1 +1 @@\n-${prefix}old\n\\ No newline at end of file\n+${prefix}new` })
+  assert.match(film.svg('before'), /…x+old<tspan[^>]*> \[no EOL\]/)
+  assert.match(film.svg('after'), /…x+new/)
+  assert.doesNotMatch(film.svg('after'), /\[no EOL\]/)
+})
