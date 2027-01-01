@@ -38,6 +38,13 @@ function clean(s) {
     .replace(/\t/g, '  ')
 }
 
+// Only tabs and ASCII spaces get visible markers. Leave text such as NBSP intact.
+function trimMarkerSpace(text) {
+  let end = text.length
+  while (end && (text[end - 1] === ' ' || text[end - 1] === '\t')) end--
+  return text.slice(0, end)
+}
+
 function field(value, name, limit) {
   if (value === undefined) return ''
   if (typeof value !== 'string') throw new TypeError(`${name} must be text.`)
@@ -153,16 +160,23 @@ export function prepare(input) {
   }
   // Make a tab or a trailing-space change legible when it would otherwise
   // collapse to the same visible code on both sides.
-  const edits = visible.filter(row => row.kind !== 'ctx')
-  const whitespace = edits.filter(a => edits.some(b => a.kind !== b.kind &&
-    a.original !== b.original && a.text.trimEnd() === b.text.trimEnd()))
-  for (const row of whitespace) {
-    const prefix = row.original.trimEnd()
+  const edits = visible.filter(row => row.kind !== 'ctx').map(row => {
+    const prefix = trimMarkerSpace(row.original)
     const suffix = row.original.slice(prefix.length).replaceAll(' ', '·')
+    return {
+      row,
+      content: trimMarkerSpace(row.text),
+      marked: clean((prefix + suffix).replaceAll('\t', '→ ')),
+    }
+  })
+  for (const { row, content, marked } of edits) {
+    if (marked === row.text) continue
+    if (!edits.some(other => other.row.kind !== row.kind &&
+      other.content === content && other.marked !== marked)) continue
     row.unmarked = row.text
-    row.text = clean((prefix + suffix).replaceAll('\t', '→ '))
+    row.text = marked
   }
-  if (whitespace.length) {
+  if (visible.some(row => row.unmarked !== undefined)) {
     warnings.push(WARNINGS.whitespace)
   }
   if (visible.some(row => row.text.includes('�')) || [file, title, command, before, after, example.length ? reproFile : '', ...example.map(row => row.text)].some(s => s.includes('�'))) {

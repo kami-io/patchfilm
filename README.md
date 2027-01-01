@@ -107,6 +107,8 @@ A film shows up to eight diff rows at a time. Counts refer to what you see. If t
 
 This works for one removed line followed by one added line. Larger blocks keep their left edge, even if part of the block falls outside the eight rows. Check the preview for ellipses before sharing. The CLI writes clipping warnings to stderr.
 
+Tabs appear as arrows and trailing spaces as dots when they explain a whitespace-only edit. Nonbreaking spaces and Japanese full-width spaces stay in the code, even at the start of a line.
+
 The [version 1 documents](examples/) are ordinary JSON. Only `version` and `patch` are required for an imported file. `repro` is the example text itself and `reproFile` is its display name. Other fields follow the CLI names. Import files up to 8 MiB.
 
 </details>

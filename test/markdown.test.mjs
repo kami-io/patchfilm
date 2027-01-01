@@ -550,6 +550,27 @@ test('literal arrows and middle dots are not evidence of a visible whitespace ed
   assert.equal(compose({ patch }).markdown(), result.stdout)
 })
 
+test('non-ASCII leading and trailing spaces stay intact across Markdown and SVG without false warnings', () => {
+  const indented = '--- a/src/parse.py\n+++ b/src/parse.py\n@@ -10,3 +10,3 @@\n   if ok:\n-\u3000\u3000return ""\n+    return ""\n   pass\n'
+  const film = compose({ patch: indented })
+  const md = film.markdown()
+  assert.deepEqual(
+    parseTranscript(md).blocks[0].body.map(line => line.slice(1)),
+    svgPatchLines(film),
+  )
+  assert.match(md, /-\u3000\u3000return ""\n\+    return ""/)
+  assert.equal(md.includes('### Notes'), false)
+
+  const trailingNbsp = '@@ -1 +1 @@\n-const label = "café"\u00A0\n+const label = "café"\n'
+  const cliSvg = runCli(['--frame', 'patch'], trailingNbsp)
+  const cliMd = runCli(['--markdown'], trailingNbsp)
+  assert.equal(cliSvg.status, 0, cliSvg.stderr)
+  assert.equal(cliMd.status, 0, cliMd.stderr)
+  assert.equal(cliSvg.stderr, '')
+  assert.equal(cliMd.stderr, '')
+  assert.match(cliMd.stdout, /-const label = "café"\u00A0\n\+const label = "café"/)
+})
+
 test('markdown.mjs stays browser-safe, dependency-free, and free of unsafe primitives', () => {
   const source = readFileSync(markdownSource, 'utf8')
   assert.doesNotMatch(source, /\bfrom\s+['"]node:|require\(|child_process|eval\(|new Function|innerHTML/)

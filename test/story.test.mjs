@@ -320,3 +320,48 @@ test('focused pairs at either window edge stay panned when adjacent to context',
     assert.equal((film.svg('patch').match(/class="pfMark"/g) || []).length, 2)
   }
 })
+
+test('shared indentation strips only ASCII spaces and preserves non-ASCII whitespace', () => {
+  const rendered = (film, stage) => Array.from(film.svg(stage).matchAll(/<text x="202"[^>]*>(.*?)<\/text>/g),
+    match => match[1].replace(/<[^>]*>/g, '').replaceAll('&quot;', '"'))
+
+  // Full-width spaces (U+3000) after shared ASCII indent keep both characters and visual alignment.
+  const indented = compose({
+    patch: '@@ -10,4 +10,4 @@\n     def parse(text):\n       if not text:\n-  \u3000\u3000return ""\n+      return ""\n       return text.strip()',
+  })
+  assert.deepEqual(rendered(indented, 'patch'), [
+    '  def parse(text):',
+    '    if not text:',
+    '\u3000\u3000return ""',
+    '    return ""',
+    '    return text.strip()',
+  ])
+
+  // Single-hunk full-width space and NBSP indentation fixes do not collapse to identical lines.
+  for (const [lead, label] of [['\u3000\u3000', 'full-width'], ['\u00A0\u00A0', 'NBSP']]) {
+    const film = compose({ patch: `@@ -1 +1 @@\n-${lead}return value\n+  return value` })
+    assert.deepEqual(rendered(film, 'patch'), [`${lead}return value`, '  return value'], label)
+  }
+
+  // A hunk with only blank or ASCII-space lines does not fall back to margin 256.
+  const blank = compose({ patch: '@@ -1 +1,2 @@\n \n+    ' })
+  assert.deepEqual(rendered(blank, 'patch'), ['', '    '])
+})
+
+test('whitespace warning fires only when tab or trailing-space markers are actually shown', () => {
+  for (const patch of [
+    '@@ -1 +1 @@\n-const label = "café"\u00A0\n+const label = "café"',
+    '@@ -1 +1 @@\n-const msg = "エラー"\u3000\n+const msg = "エラー"',
+    '@@ -1 +1 @@\n-hello\u0001\n+hello\u0002',
+    '@@ -1 +1 @@\n-\thello\u0001\n+\thello\u0002',
+    '@@ -1 +1 @@\n-hello\u0001  \n+hello\u0002  ',
+  ]) {
+    const film = compose({ patch })
+    assert.equal(film.warnings.some(w => w.includes('Arrows')), false, patch)
+  }
+
+  // An ASCII trailing space after a non-ASCII space still gets marked and warned.
+  const trailingAscii = compose({ patch: '@@ -1 +1 @@\n-const msg = "エラー"\u3000 \n+const msg = "エラー"\u3000' })
+  assert.match(trailingAscii.svg('patch'), /\u3000·/)
+  assert.equal(trailingAscii.warnings.some(w => w.includes('Arrows')), true)
+})

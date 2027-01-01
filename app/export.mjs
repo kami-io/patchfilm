@@ -58,9 +58,21 @@ async function raster(film, asGif, at, onProgress, signal) {
   return new Blob([encoder.finish()], { type: 'image/gif' })
 }
 
+// Leave marks attached to their letters (e.g. the vowel in कि).
+// A partial grapheme at the filename limit could change the word.
+export function exportBasename(title) {
+  const clean = title.normalize('NFKC').toLowerCase().normalize('NFC')
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, ' ')
+  const words = clean.match(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mn}\p{Mc}]*/gu)
+  const name = words?.join('-') || 'patchfilm'
+  const limit = 54
+  if (name.length <= limit) return name
+  const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(name)
+  return name.slice(0, graphemes.containing(limit).index).replace(/-$/, '') || 'patchfilm'
+}
+
 export function exportPanel({ film, position, dialog, panel, notify, saved }) {
-  const basename = film.displayTitle.normalize('NFKC').toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}]+/gu, '-').slice(0, 54).replace(/^-+|-+$/g, '') || 'patchfilm'
+  const basename = exportBasename(film.displayTitle)
   let focused = null
   let focusedUnavailable = false
   try {

@@ -79,8 +79,9 @@ export function applyViewWarnings(warnings, view) {
 // Markdown exports share the same visible data without leaking hidden content.
 export function visible(model) {
   const { rows, file, document: doc, example, beforeKind, afterKind } = model
-  const toShow = rows.filter(row => row.text.trim())
-  const margin = Math.min(256, ...toShow.map(row => row.text.search(/\S/)))
+  // Tabs have already been expanded. Other spaces may be the edit itself.
+  const indents = rows.map(row => row.text.search(/[^ ]/)).filter(n => n >= 0)
+  const margin = indents.length ? Math.min(256, ...indents) : 0
   let clipped = false
   function excerpt(value, limit, tail) {
     const result = fit(value, limit, tail)
