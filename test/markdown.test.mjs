@@ -484,6 +484,72 @@ test('browser exportPanel downloads .md using shared renderer without clearing d
   assert.equal(await blob.text(), renderMarkdown(examples.lit))
 })
 
+test('CLI --markdown stderr warnings reflect only the visible Markdown transcript', t => {
+  const dir = scratch(t)
+  const simple = '--- a/src/slug.js\n+++ b/src/slug.js\n@@ -1 +1 @@\n-old\n+new\n'
+
+  // Unclipped Before/After in Markdown (combined > 32 cells clips only Patch SVG badge) emits no stderr warning.
+  const combinedArgs = [
+    '--command', 'node --test test/slugify.test.mjs',
+    '--before', '1 failing: got "-hello--world-"',
+    '--after', '6 passing in 14ms',
+  ]
+  const mdUnclipped = runCli(['--markdown', ...combinedArgs], simple)
+  assert.equal(mdUnclipped.status, 0, mdUnclipped.stderr)
+  assert.equal(mdUnclipped.stderr, '')
+  assert.equal(mdUnclipped.stdout.includes('…'), false)
+  assert.equal(mdUnclipped.stdout.includes('### Notes'), false)
+  assert.match(runCli(combinedArgs, simple).stderr, /shortened with an ellipsis/)
+
+  // Clipped-out control chars and whitespace markers warn only about clipping.
+  const hiddenCtrl = runCli(['--markdown', '--title', 'safe title ' + 'x'.repeat(40) + '\u0001'], simple)
+  assert.match(hiddenCtrl.stderr, /shortened with an ellipsis/)
+  assert.doesNotMatch(hiddenCtrl.stderr, /displayed safely/)
+
+  const clippedWs = '@@ -1,2 +1,2 @@\n-' + 'a'.repeat(100) + '  \n-' + 'b'.repeat(100) + '  \n+' + 'a'.repeat(100) + '\n+' + 'b'.repeat(100) + '\n'
+  const wsOut = runCli(['--markdown'], clippedWs)
+  assert.match(wsOut.stderr, /shortened with an ellipsis/)
+  assert.doesNotMatch(wsOut.stderr, /Arrows indicate tabs/)
+
+  // Missing final newline uses literal diff syntax (no SVG [no EOL] end-marker warning).
+  const noEol = runCli(['--markdown'], '@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+new\n')
+  assert.equal(noEol.stderr, '')
+  assert.match(noEol.stdout, /\\ No newline at end of file/)
+
+  // True Markdown warnings stay intact, including neutral wording for an ignored empty repro.
+  assert.match(runCli(['--markdown'], '@@ -1 +1 @@\n-\tcheck\n+  check  \n').stderr, /Arrows indicate tabs/)
+  assert.match(runCli(['--markdown', '--before', 'bad\u0001out'], simple).stderr, /displayed safely/)
+  assert.match(runCli(['--markdown'], '@@ -1234567890 +1234567890 @@\n-old\n+new\n').stderr, /last eight digits/)
+
+  const ctxSlice = ['@@ -1,9 +1,9 @@', '-old', '+new', ...Array.from({ length: 8 }, (_, i) => ` c${i}`)].join('\n')
+  const ctxOut = runCli(['--markdown', '--start', '3'], ctxSlice)
+  assert.match(ctxOut.stderr, /Excerpt shows rows 3–10 of 10\./)
+  assert.match(ctxOut.stderr, /only context/)
+
+  const blankRepro = join(dir, 'blank.js')
+  writeFileSync(blankRepro, '  \n\t\n')
+  assert.equal(runCli(['--markdown', '--repro', blankRepro], simple).stderr.trim(), 'Empty example ignored.')
+})
+
+test('literal arrows and middle dots are not evidence of a visible whitespace edit', () => {
+  const first = '→ docs · ' + 'x'.repeat(100)
+  const second = 'b'.repeat(100)
+  const patch = [
+    '@@ -1,3 +1,3 @@',
+    ' docs → example',
+    '-' + first + '  ',
+    '-' + second + '  ',
+    '+' + first,
+    '+' + second,
+  ].join('\n')
+  const result = runCli(['--markdown'], patch)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /→ docs · /)
+  assert.match(result.stderr, /shortened with an ellipsis/)
+  assert.doesNotMatch(result.stdout + result.stderr, /Arrows/)
+  assert.equal(compose({ patch }).markdown(), result.stdout)
+})
+
 test('markdown.mjs stays browser-safe, dependency-free, and free of unsafe primitives', () => {
   const source = readFileSync(markdownSource, 'utf8')
   assert.doesNotMatch(source, /\bfrom\s+['"]node:|require\(|child_process|eval\(|new Function|innerHTML/)

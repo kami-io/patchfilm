@@ -3,6 +3,12 @@ import { parsePatch, extractHunkPatch } from './patch.mjs'
 export const themes = ['ember', 'lagoon', 'paper', 'mono']
 export const stages = ['before', 'patch', 'after']
 export const MAX_ROWS = 8
+export const WARNINGS = {
+  emptyExample: 'Empty example ignored. Showing the code in the outer scenes.',
+  noNewline: 'The end marker indicates a missing final newline.',
+  whitespace: 'Arrows indicate tabs and dots indicate trailing spaces in this edit.',
+  replacement: 'Some characters could not be displayed safely and appear as \uFFFD.',
+}
 
 // The demo is a normal, editable document. No example text is inherited on import.
 export const demo = {
@@ -137,13 +143,13 @@ export function prepare(input) {
   if (example.length > MAX_ROWS) throw new Error(`The example can contain up to ${MAX_ROWS} lines.`)
   const reproFile = example.length ? field(input.reproFile, 'Example name', 120) : ''
   const warnings = []
-  if (repro && !example.length) warnings.push('Empty example ignored. Showing the code in the outer scenes.')
+  if (repro && !example.length) warnings.push(WARNINGS.emptyExample)
   if (rows.length > visible.length) {
     warnings.push(`Excerpt shows rows ${start}–${start + visible.length - 1} of ${rows.length}.`)
   }
   if (visible.every(row => row.kind === 'ctx')) warnings.push('This excerpt contains only context.')
   if (visible.some(row => row.noNewline)) {
-    warnings.push('The end marker indicates a missing final newline.')
+    warnings.push(WARNINGS.noNewline)
   }
   // Make a tab or a trailing-space change legible when it would otherwise
   // collapse to the same visible code on both sides.
@@ -153,13 +159,14 @@ export function prepare(input) {
   for (const row of whitespace) {
     const prefix = row.original.trimEnd()
     const suffix = row.original.slice(prefix.length).replaceAll(' ', '·')
+    row.unmarked = row.text
     row.text = clean((prefix + suffix).replaceAll('\t', '→ '))
   }
   if (whitespace.length) {
-    warnings.push('Arrows indicate tabs and dots indicate trailing spaces in this edit.')
+    warnings.push(WARNINGS.whitespace)
   }
   if (visible.some(row => row.text.includes('�')) || [file, title, command, before, after, example.length ? reproFile : '', ...example.map(row => row.text)].some(s => s.includes('�'))) {
-    warnings.push('Some characters could not be displayed safely and appear as �.')
+    warnings.push(WARNINGS.replacement)
   }
   return {
     document: { version: 1, patch, title, command, before, after, theme, duration, hunk, start, repro, reproFile },

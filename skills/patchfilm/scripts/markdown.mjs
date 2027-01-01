@@ -1,7 +1,5 @@
-import { prepare } from './story.mjs'
-import { formatLineNumber, visible } from './layout.mjs'
-
-const WHITESPACE_WARNING = 'Arrows indicate tabs and dots indicate trailing spaces in this edit.'
+import { prepare, WARNINGS } from './story.mjs'
+import { formatLineNumber, VIEW_WARNINGS, visible } from './layout.mjs'
 
 function longestRun(text, char) {
   let max = 0
@@ -57,7 +55,7 @@ function describeLines(oldRange, newRange) {
   return ''
 }
 
-export function formatMarkdown(model, view = visible(model)) {
+export function buildMarkdown(model, view = visible(model)) {
   const { document: doc } = model
   const shownOld = []
   const shownNew = []
@@ -133,6 +131,9 @@ export function formatMarkdown(model, view = visible(model)) {
     ...view.example.map(row => row.text),
   ]
 
+  const hasWhitespace = view.rows.some(row => row.hasWhitespaceMarker)
+  const hasReplacement = visibleTexts.some(text => text.includes('\uFFFD'))
+
   const notes = []
   if (transcriptClipped) {
     notes.push('- Ellipses (…) mark text shortened to fit the film frame.')
@@ -146,11 +147,10 @@ export function formatMarkdown(model, view = visible(model)) {
   if (model.maxStart > 1 && view.rows.every(row => row.new === null)) {
     notes.push('- No new lines appear in this excerpt.')
   }
-  if (model.warnings.includes(WHITESPACE_WARNING) &&
-      view.rows.some(row => row.text.includes('→') || row.text.includes('·'))) {
+  if (hasWhitespace) {
     notes.push('- Arrows (→) mark tabs and middle dots (·) mark trailing spaces in this edit.')
   }
-  if (visibleTexts.some(text => text.includes('\uFFFD'))) {
+  if (hasReplacement) {
     notes.push('- Replacement characters (\uFFFD) mark characters that could not be displayed safely.')
   }
   if (view.longLineNumbers) {
@@ -160,10 +160,26 @@ export function formatMarkdown(model, view = visible(model)) {
     sections.push('### Notes', notes.join('\n'))
   }
 
-  return sections.join('\n\n') + '\n'
+  const warnings = []
+  for (const note of model.warnings) {
+    if (note === WARNINGS.noNewline) continue
+    if (note === WARNINGS.whitespace && !hasWhitespace) continue
+    if (note === WARNINGS.replacement && !hasReplacement) continue
+    if (note === VIEW_WARNINGS.clipped || note === VIEW_WARNINGS.longLineNumbers) continue
+    warnings.push(note === WARNINGS.emptyExample ? 'Empty example ignored.' : note)
+  }
+  if (view.longLineNumbers) warnings.push(VIEW_WARNINGS.longLineNumbers)
+  if (transcriptClipped) {
+    warnings.push('Some text is shortened with an ellipsis. Check the transcript before sharing.')
+  }
+
+  return { body: sections.join('\n\n') + '\n', warnings }
+}
+
+export function formatMarkdown(model, view = visible(model)) {
+  return buildMarkdown(model, view).body
 }
 
 export function renderMarkdown(input) {
-  const model = prepare(input)
-  return formatMarkdown(model, visible(model))
+  return buildMarkdown(prepare(input)).body
 }

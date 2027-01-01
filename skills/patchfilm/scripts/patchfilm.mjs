@@ -4,7 +4,8 @@ import { basename } from 'node:path'
 import { createReadStream } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { compose } from './render.mjs'
-import { demo, stages, themes, listHunks, focusDocument } from './story.mjs'
+import { buildMarkdown } from './markdown.mjs'
+import { demo, stages, themes, listHunks, focusDocument, prepare } from './story.mjs'
 
 const help = `PatchFilm · Turn a unified diff into an animated SVG
 
@@ -139,12 +140,14 @@ async function main() {
     console.error(`Created ${flags.out} (${Buffer.byteLength(body)} bytes).`)
     return
   }
-  const film = compose(input)
+  const film = markdown ? prepare(input) : compose(input)
+  const { body, warnings } = markdown
+    ? buildMarkdown(film)
+    : { body: film.svg(flags.frame), warnings: film.warnings }
   if (film.choices.length > 1) {
     console.error(`Showing hunk ${film.document.hunk} of ${film.choices.length}. Use --list to see all hunks.`)
   }
-  for (const note of film.warnings) console.error(note)
-  const body = markdown ? film.markdown() : film.svg(flags.frame)
+  for (const note of warnings) console.error(note)
   if (!flags.out || flags.out === '-') return process.stdout.write(body)
   await writeFile(flags.out, body, { flag: 'wx' })
   console.error(`Created ${flags.out} (${Buffer.byteLength(body)} bytes).`)

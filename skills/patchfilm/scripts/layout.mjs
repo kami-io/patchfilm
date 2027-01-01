@@ -61,12 +61,17 @@ export function formatLineNumber(n) {
   return String(n).length > 9 ? '…' + String(n).slice(-8) : String(n)
 }
 
+export const VIEW_WARNINGS = {
+  longLineNumbers: 'Very long line numbers show their last eight digits.',
+  clipped: 'Some text is shortened with an ellipsis. Check the preview before sharing.',
+}
+
 export function applyViewWarnings(warnings, view) {
-  if (view.longLineNumbers && !warnings.includes('Very long line numbers show their last eight digits.')) {
-    warnings.push('Very long line numbers show their last eight digits.')
+  if (view.longLineNumbers && !warnings.includes(VIEW_WARNINGS.longLineNumbers)) {
+    warnings.push(VIEW_WARNINGS.longLineNumbers)
   }
-  if (view.clipped && !warnings.includes('Some text is shortened with an ellipsis. Check the preview before sharing.')) {
-    warnings.push('Some text is shortened with an ellipsis. Check the preview before sharing.')
+  if (view.clipped && !warnings.includes(VIEW_WARNINGS.clipped)) {
+    warnings.push(VIEW_WARNINGS.clipped)
   }
 }
 
@@ -99,8 +104,13 @@ export function visible(model) {
     const raw = row.text.slice(margin)
     const start = starts.get(row) || 0
     const source = excerpt(start ? '…' + raw.slice(start) : raw, columns - (row.noNewline ? 9 : 0))
+    // Both tab labels and trailing dots replace the same number of code units.
+    // Compare just the displayed slice so literal arrows and dots stay literal.
+    const from = margin + start
+    const to = from + source.text.length - Number(start > 0) - Number(source.clipped)
     return {
       kind: row.kind,
+      hasWhitespaceMarker: row.unmarked !== undefined && row.unmarked.slice(from, to) !== row.text.slice(from, to),
       old: row.old,
       new: row.new,
       noNewline: Boolean(row.noNewline),
