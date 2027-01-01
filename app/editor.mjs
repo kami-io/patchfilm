@@ -3,6 +3,7 @@ import { examples } from './examples.mjs'
 import { icon } from './icons.mjs'
 import { player } from './player.mjs'
 import { exportPanel } from './export.mjs'
+import { planRawDiffImport } from './import.mjs'
 
 const $ = id => document.getElementById(id)
 const all = selector => [...document.querySelectorAll(selector)]
@@ -97,9 +98,13 @@ function paintSource() {
   syncScroll()
 }
 
+function readFields() {
+  return Object.fromEntries(fields.map(key => [key, $(key).value]))
+}
+
 function update(options = {}) {
   clearTimeout(updateTimer)
-  const data = Object.fromEntries(fields.map(key => [key, $(key).value]))
+  const data = readFields()
   const duration = Number($('duration').value)
   $('minus').disabled = duration <= 3
   $('plus').disabled = duration >= 30
@@ -149,7 +154,7 @@ function load(data, name = '') {
   theme = data.theme || 'ember'
   hunk = data.hunk
   start = data.start
-  $('duration').value = data.duration || 9
+  $('duration').value = data.duration ?? 9
   showExampleUrl(name)
   for (const key of fields) $(key).value = data[key] ?? ''
   $('patch').scrollTop = $('patch').scrollLeft = 0
@@ -217,14 +222,35 @@ $('new').onclick = () => confirmReplace(() => {
 })
 $('open').onclick = () => $('file').click()
 
+function currentState() {
+  return {
+    ...readFields(),
+    theme,
+    duration: $('duration').value,
+    example,
+    dirty,
+  }
+}
+
+function importRawDiff(raw, { markDirty = false } = {}) {
+  const plan = planRawDiffImport(currentState(), raw, { markDirty })
+  const apply = () => {
+    load(plan.document)
+    dirty = plan.dirty
+  }
+  if (plan.confirm) confirmReplace(apply)
+  else apply()
+}
+
 async function readFile(file) {
   if (!file) return
   try {
     const json = /\.json$/i.test(file.name)
     if (file.size > (json ? 8 : 1) * 1024 * 1024) throw new Error('Open a diff up to 1 MiB or a project up to 8 MiB.')
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
-    const input = json ? JSON.parse(raw) : { patch: raw, theme }
-    if (json && input?.version !== 1) throw new Error('Choose a PatchFilm version 1 document.')
+    if (!json) return importRawDiff(raw)
+    const input = JSON.parse(raw)
+    if (input?.version !== 1) throw new Error('Choose a PatchFilm version 1 document.')
     const validated = compose(input)
     confirmReplace(() => load(validated.document))
   } catch (error) {
@@ -272,8 +298,7 @@ $('paste').onclick = async () => {
   }
   if (!value) return notify('Your clipboard is empty.')
   try {
-    const input = compose({ patch: value, theme }).document
-    confirmReplace(() => { load(input); dirty = true })
+    importRawDiff(value, { markDirty: true })
   } catch (error) {
     notify(error.message)
   }
@@ -309,7 +334,7 @@ $('guide').onclick = () => {
   openDialog('Make a patch film')
   panel.innerHTML = `<ol>
     <li>Run <code>git diff --no-color</code>. To compare two commits, add their hashes. Use <code>--cached</code> for staged changes.</li>
-    <li>Paste the result in <b>Patch</b> or drop a UTF-8 diff. Pick a hunk and a window of up to eight lines. Add a short title.</li>
+    <li>Paste the result in <b>Patch</b> or drop a UTF-8 diff. Pick a hunk and up to eight lines. You can enter a title and evidence before importing your first diff.</li>
     <li>In <b>Evidence</b>, enter the output you observed before and after the edit. Add a small example to show the same input in both scenes.</li>
     <li>With focus in the player, press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to pause at Before, Patch or After. Export an animated SVG, GIF, PNG or a Markdown transcript for a PR description. For a README, commit the image and link it with <code>![What changed](fix.svg)</code>.</li>
   </ol>
