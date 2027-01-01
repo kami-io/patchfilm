@@ -37,6 +37,7 @@ node "$PF" change.diff --hunk 1 --title "Count only completed tasks" \
 - Choose `ember`, `lagoon`, `paper` or `mono`. Use `--before=-1` for a value that starts with a dash.
 - Import a document saved with the editor’s **Export → Editable project** option with `node "$PF" --story film.json -o change.svg`. The JSON can contain the **entire diff**. Do not share it by default.
 - Export a single editable hunk as version 1 JSON with `node "$PF" change.diff --hunk 1 --export-hunk -o hunk.json` (or omit `-o` for stdout). The file keeps the selected file path, the full selected hunk (including offscreen lines) and your typed fields, and reopens in the editor or with `--story`.
+- Export an accessible Markdown transcript of only the visible excerpt and observed evidence for a PR description with `node "$PF" change.diff --hunk 1 --markdown -o transcript.md` (or omit `-o` for stdout).
 - Aim for a title under 39 display cells and a few words per label. The hard limits are 100 characters for titles and 160 per label. `--duration` accepts whole seconds from 3 to 30.
 - Use `--frame before`, `--frame patch` and `--frame after` with distinct new output paths to inspect stills. Use `-o` for files. Existing destinations are protected against overwrite.
 

@@ -34,6 +34,7 @@ Focus a player control and press `1` for **Before**, `2` for **Patch** or `3` fo
 | Animated SVG | A scalable README illustration with a static diff fallback |
 | Animated GIF | A chat or issue tracker that strips SVG animation, 800 × 450 |
 | PNG | A single frame at the playhead, 1280 × 720 |
+| Markdown transcript | A text alternative for a PR description. [Read a sample](examples/lit.md) |
 | Editable project (JSON) | Saving the full diff and all fields so you can resume editing |
 | Selected hunk project (JSON) | Sharing one editable change from a larger diff |
 
@@ -69,10 +70,11 @@ git diff --no-color --output=change.diff
 node "$PF" change.diff --list
 node "$PF" change.diff --list --json
 node "$PF" change.diff --hunk 1 --export-hunk -o hunk.json
+node "$PF" change.diff --hunk 1 --markdown -o transcript.md
 node "$PF" --story hunk.json --title "Count only completed tasks" -o change.svg
 ```
 
-`--list --json` prints an array in patch order with `hunk` (numbered from 1), `file`, `old` and `new`. The `--json` flag requires `--list`. To pass a single change to a reviewer, use `--export-hunk`. They can open the resulting file in the editor or render it with `--story`.
+`--list --json` prints an array in patch order with `hunk` (numbered from 1), `file`, `old` and `new`. The `--json` flag requires `--list`. To pass a single change to a reviewer, use `--export-hunk`. They can open the resulting file in the editor or render it with `--story`. To include the change in a PR description, choose **Export → Markdown transcript** or use `--markdown`. The [sample transcript](examples/lit.md) shows exactly which lines changed and how the output changed. The export only includes text visible in the film. Check the preview for clipped lines and private details before sharing.
 
 A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o staged.svg` reads staged changes. On Windows PowerShell 5.1, prefer Git’s `--output` and PatchFilm’s `-o` to avoid text recoding. PatchFilm refuses to overwrite an existing output file.
 
@@ -84,6 +86,7 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 | `--list` | Print hunk numbers, paths and starting line numbers |
 | `--json` | Print the hunk list as a JSON array. Requires `--list` |
 | `--export-hunk` | Write a version 1 JSON containing only the selected hunk to stdout or `-o` |
+| `--markdown` | Write an accessible Markdown transcript of the visible film to stdout or `-o` |
 | `--hunk N`, `--start N` | Select a hunk and the first row of a longer excerpt, both numbered from 1 |
 | `--title TEXT` | Title up to 100 characters. Aim for 39 display cells or fewer |
 | `--command TEXT` | Name the check or command |
@@ -93,7 +96,7 @@ A pipe works too. For example, `git diff --cached --no-color | node "$PF" -o sta
 | `--theme NAME` | `ember`, `lagoon`, `paper` or `mono` |
 | `--frame STAGE` | Export a still of `before`, `patch` or `after` |
 | `--story FILE` | Read an editable version 1 document. CLI flags override its choices |
-| `-o FILE`, `--out FILE` | Create a new SVG or JSON file. Omit for stdout |
+| `-o FILE`, `--out FILE` | Create a new SVG, Markdown or JSON file. Omit for stdout |
 | `--help` | Print usage |
 
 Use one UTF-8 unified diff with textual hunks. The limits are 1 MiB, 30,000 lines and 2,000 hunks. Use a single commit or a comparison between two commits. Combined merge diffs, terminal color codes and a series of commits are unsupported. Binary content has no visible text hunk.

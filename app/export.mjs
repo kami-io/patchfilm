@@ -6,6 +6,7 @@ const fileTypes = [
   ['svg', 'Animated SVG', 'Sharp at any size. Ideal for a GitHub README.', 'film'],
   ['gif', 'Animated GIF', '800 × 450 pixels for chats and issue trackers.', 'gallery'],
   ['png', 'Current frame', 'A still at the playhead, 1280 × 720 pixels.', 'picture'],
+  ['md', 'Markdown transcript', 'The visible diff and results, ready to paste into a PR.', 'text'],
   ['json', 'Editable project', 'Includes the entire input diff and all fields.', 'file'],
 ]
 
@@ -88,11 +89,13 @@ export function exportPanel({ film, position, dialog, panel, notify, saved }) {
       const file = type === 'focused-json'
         ? `${basename}-hunk${film.choices.length > 1 ? `-${film.document.hunk}` : ''}.json`
         : `${basename}.${type}`
-      if (type === 'json' || type === 'focused-json' || type === 'svg') {
+      if (type === 'json' || type === 'focused-json' || type === 'svg' || type === 'md') {
         const payload = type === 'focused-json' ? focused : film.document
         const blob = type === 'svg'
           ? new Blob([film.svg()], { type: 'image/svg+xml;charset=utf-8' })
-          : new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' })
+          : type === 'md'
+            ? new Blob([film.markdown()], { type: 'text/markdown;charset=utf-8' })
+            : new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' })
         save(blob, file)
         if (type === 'json') saved()
         dialog.close()

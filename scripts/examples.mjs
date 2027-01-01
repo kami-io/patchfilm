@@ -8,6 +8,7 @@ const check = process.argv.includes('--check')
 for (const [name, story] of Object.entries(examples)) {
   const film = compose(story)
   const files = [[`examples/${name}.json`, JSON.stringify(film.document, null, 2) + '\n']]
+  if (name === 'lit') files.push(['examples/lit.md', film.markdown()])
   if (name !== 'dates') {
     files.push([`media/${name}.svg`, film.svg()])
     files.push([`media/${name}-still.svg`, film.svg('patch')])

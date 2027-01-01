@@ -160,14 +160,14 @@ test('exportPanel omits when unnecessary, keeps copy tight, and leaves full proj
     }
   }
 
-  assert.equal(open(compose(examples.zero)).buttons.length, 4)
+  assert.equal(open(compose(examples.zero)).buttons.length, 5)
 
   const multi = '--- a/secret.js\n+++ b/secret.js\n@@ -1 +1 @@\n-s1\n+s2\n--- a/pub.js\n+++ b/pub.js\n@@ -10,9 +10,9 @@\n l1\n l2\n l3\n l4\n-old\n+new\n l6\n l7\n l8\n l9'
   const film = compose({ patch: multi, hunk: 2, start: 2, title: 'Fix pub', command: 'check()', before: 'bad', after: 'ok' })
   const fullJson = JSON.stringify(film.document, null, 2) + '\n'
   let saved = 0
   const ui = open(film, () => { saved++ })
-  assert.equal(ui.buttons.length, 5)
+  assert.equal(ui.buttons.length, 6)
   const fullBtn = ui.buttons.find(b => /Editable project/.test(b.innerHTML))
   const focusBtn = ui.buttons.find(b => /Selected hunk project/.test(b.innerHTML))
   assert.match(focusBtn.innerHTML, /file path.*full hunk.*offscreen.*evidence.*full project stays unsaved.*<strong>\.json<\/strong>/i)
@@ -181,7 +181,7 @@ test('exportPanel omits when unnecessary, keeps copy tight, and leaves full proj
   assert.doesNotMatch(focusText, /secret\.js|s1|s2/)
   const reopened = compose(JSON.parse(focusText))
   assert.deepEqual(reopened.rows, film.rows)
-  assert.equal(open(reopened).buttons.length, 4)
+  assert.equal(open(reopened).buttons.length, 5)
 
   dom.downloads.length = 0
   await fullBtn.onclick()
@@ -198,7 +198,7 @@ test('exportPanel omits when unnecessary, keeps copy tight, and leaves full proj
   // Focused diff exceeding 1 MiB (e.g. short path renamed to ~550 KB path) shows a visible safe error without falling back.
   const longPath = 'secret-path-' + 'p'.repeat(550_000) + '.js'
   const overLimit = open(compose({ patch: `--- a/x\n+++ b/${longPath}\n@@ -1 +1 @@\n-a\n+b\n` }))
-  assert.equal(overLimit.buttons.length, 4)
+  assert.equal(overLimit.buttons.length, 5)
   assert.equal(overLimit.buttons.some(b => /Selected hunk/.test(b.innerHTML)), false)
   assert.equal(overLimit.notes.length, 2)
   assert.match(overLimit.notes[1].textContent, /1 MiB.*Editable project includes/i)

@@ -10,6 +10,8 @@ Open a project in the browser or pass its JSON file to the CLI. The renderer dra
 
 ## One button, two false positives
 
+[Read the transcript](lit.md) or generate it with `node skills/patchfilm/scripts/patchfilm.mjs --story examples/lit.json --markdown` from the project root.
+
 <a href="https://kami-io.github.io/patchfilm/#lit">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="../media/lit-still.svg">

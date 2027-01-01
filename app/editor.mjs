@@ -311,7 +311,7 @@ $('guide').onclick = () => {
     <li>Run <code>git diff --no-color</code>. To compare two commits, add their hashes. Use <code>--cached</code> for staged changes.</li>
     <li>Paste the result in <b>Patch</b> or drop a UTF-8 diff. Pick a hunk and a window of up to eight lines. Add a short title.</li>
     <li>In <b>Evidence</b>, enter the output you observed before and after the edit. Add a small example to show the same input in both scenes.</li>
-    <li>With focus in the player, press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to pause at Before, Patch or After. Export an animated SVG or GIF. For a README, commit the image and link it with <code>![What changed](fix.svg)</code>.</li>
+    <li>With focus in the player, press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to pause at Before, Patch or After. Export an animated SVG, GIF, PNG or a Markdown transcript for a PR description. For a README, commit the image and link it with <code>![What changed](fix.svg)</code>.</li>
   </ol>
   <p>Commands are labels. PatchFilm never runs them. Editing happens in memory. Export a project to resume later.</p>
   <p><a href="https://github.com/kami-io/patchfilm#cli" rel="noopener" target="_blank">CLI &amp; agent skill ↗</a></p>`

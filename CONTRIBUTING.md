@@ -21,7 +21,7 @@ To work on the editor, serve this directory as static files on your own machine.
 
 Run `npm run portable` to produce `dist/patchfilm.html` and `dist/SHA256SUMS`. This optional release step uses `npm exec` to download the pinned version of esbuild on first use. All runtime assets, examples and license notices are embedded in the HTML.
 
-To check a build, disconnect from the network and open the HTML file from a different directory. Try the Lit example, export all four formats and reopen the saved JSON. Compare its animated SVG with `media/lit.svg`.
+To check a build, disconnect from the network and open the HTML file from a different directory. Try the Lit example, export all five formats and reopen the saved JSON. Compare the animated SVG with [the reference film](media/lit.svg) and the transcript with [the Markdown example](examples/lit.md).
 
 Then open a diff with two files and select the second file. Export **Selected hunk project**. Reopen it and check that the first file is absent and the evidence still matches. Export **Editable project** from the original tab to keep both files.
 
@@ -36,6 +36,7 @@ To package only the skill and the CLI from a clean release commit, run `git arch
 | [layout.mjs](skills/patchfilm/scripts/layout.mjs) and [text.mjs](skills/patchfilm/scripts/text.mjs) | Lay out the scenes, fit and escape user text |
 | [motion.mjs](skills/patchfilm/scripts/motion.mjs) and [render.mjs](skills/patchfilm/scripts/render.mjs) | Produce the timeline and SVG shared by every export |
 | [patchfilm.mjs](skills/patchfilm/scripts/patchfilm.mjs) | Node CLI and file handling |
+| [markdown.mjs](skills/patchfilm/scripts/markdown.mjs) | Turn the visible rows and check results into a Markdown transcript |
 | [app](app/) | Editor, player, raster export and GIF encoder |
 | [test](test/) | Node tests, including a separate GIF decoder |
 

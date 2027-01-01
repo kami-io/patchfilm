@@ -22,6 +22,7 @@ const paths = {
   lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
   picture: 'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 9h1',
   file: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5',
+  text: 'M4 6h16M4 12h16M4 18h10',
   film: 'M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m-4 6h4m12 0h4m-4-6h4M6 12h12',
 }
 

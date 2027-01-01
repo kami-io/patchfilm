@@ -12,15 +12,17 @@ const help = `PatchFilm · Turn a unified diff into an animated SVG
   patchfilm change.diff --list
   patchfilm change.diff --list --json
   patchfilm change.diff --hunk 2 --export-hunk -o hunk.json
+  patchfilm change.diff --hunk 2 --markdown -o transcript.md
   patchfilm change.diff --hunk 2 --repro example.js --before '"—"' --after '"0"'
   patchfilm --demo -o example.svg
   patchfilm --story edit.json --frame patch -o poster.svg
 
 Supply one diff file, stdin, --story FILE, or --demo.
-  -o, --out FILE       Create a new SVG or JSON file. Default is stdout.
+  -o, --out FILE       Create a new SVG, Markdown or JSON file. Default is stdout.
   --list               List the available hunks without rendering an image.
   --json               Output the hunk list as JSON. Requires --list.
   --export-hunk        Output a version 1 JSON containing only the selected hunk.
+  --markdown           Output an accessible Markdown transcript of the visible film.
   --hunk N             Choose a hunk, numbered from 1.
   --start N            Start at this row of the hunk (max 8 visible rows).
   --title TEXT         Short headline.
@@ -58,6 +60,7 @@ async function main() {
       list: { type: 'boolean' },
       json: { type: 'boolean' },
       'export-hunk': { type: 'boolean' },
+      markdown: { type: 'boolean' },
       ...Object.fromEntries(['title', 'before', 'after', 'command', 'theme', 'hunk',
         'start', 'duration', 'story', 'frame', 'repro'].map(key => [key, { type: 'string' }])),
     },
@@ -74,9 +77,13 @@ async function main() {
     if (path !== undefined && !path.trim()) throw new Error('Provide a non-empty file path.')
   }
   const exportHunk = Boolean(flags['export-hunk'])
+  const markdown = Boolean(flags.markdown)
   if (flags.list && exportHunk) throw new Error('--export-hunk cannot be combined with --list.')
+  if (flags.list && markdown) throw new Error('--markdown cannot be combined with --list.')
+  if (exportHunk && markdown) throw new Error('--markdown cannot be combined with --export-hunk.')
   if (flags.list && (flags.out !== undefined || flags.frame !== undefined)) throw new Error('--list only writes a hunk list to stdout.')
   if (exportHunk && flags.frame !== undefined) throw new Error('--export-hunk cannot be combined with --frame.')
+  if (markdown && flags.frame !== undefined) throw new Error('--markdown cannot be combined with --frame.')
   if (flags.frame !== undefined && !stages.includes(flags.frame)) {
     throw new Error(`Choose a still frame: ${stages.join(', ')}.`)
   }
@@ -137,10 +144,10 @@ async function main() {
     console.error(`Showing hunk ${film.document.hunk} of ${film.choices.length}. Use --list to see all hunks.`)
   }
   for (const note of film.warnings) console.error(note)
-  const svg = film.svg(flags.frame)
-  if (!flags.out || flags.out === '-') return process.stdout.write(svg)
-  await writeFile(flags.out, svg, { flag: 'wx' })
-  console.error(`Created ${flags.out} (${Buffer.byteLength(svg)} bytes).`)
+  const body = markdown ? film.markdown() : film.svg(flags.frame)
+  if (!flags.out || flags.out === '-') return process.stdout.write(body)
+  await writeFile(flags.out, body, { flag: 'wx' })
+  console.error(`Created ${flags.out} (${Buffer.byteLength(body)} bytes).`)
 }
 
 main().catch(error => {
