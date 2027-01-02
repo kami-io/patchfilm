@@ -40,10 +40,13 @@ function notify(message) {
 }
 
 function mode(evidence) {
+  const active = document.activeElement
+  const leaving = $(evidence ? 'patchForm' : 'evidenceForm').contains(active) && active.matches(':focus-visible')
   $('tabPatch').setAttribute('aria-pressed', String(!evidence))
   $('tabEvidence').setAttribute('aria-pressed', String(evidence))
   $('evidenceForm').hidden = !evidence
   $('patchForm').hidden = evidence
+  if (leaving) $(evidence ? 'command' : 'patch').focus()
 }
 $('tabPatch').onclick = () => mode(false)
 $('tabEvidence').onclick = $('addEvidence').onclick = () => mode(true)
@@ -102,12 +105,20 @@ function readFields() {
   return Object.fromEntries(fields.map(key => [key, $(key).value]))
 }
 
+function syncDurationButtons() {
+  const seconds = Math.round(Number($('duration').value))
+  for (const [id, disabled] of [['minus', seconds <= 3], ['plus', seconds >= 30]]) {
+    const button = $(id)
+    if (disabled && button.matches(':focus-visible')) $('duration').focus()
+    button.disabled = disabled
+  }
+}
+
 function update(options = {}) {
   clearTimeout(updateTimer)
   const data = readFields()
   const duration = Number($('duration').value)
-  $('minus').disabled = duration <= 3
-  $('plus').disabled = duration >= 30
+  syncDurationButtons()
   $('fileLabel').hidden = !data.repro.trim()
   $('error').hidden = $('notice').hidden = true
   $('title').placeholder = 'What changed?'
@@ -210,6 +221,8 @@ function durationChange(delta) {
 }
 $('minus').onclick = () => durationChange(-1)
 $('plus').onclick = () => durationChange(1)
+// Tab picks its destination before the change event commits the rounded value.
+$('duration').oninput = syncDurationButtons
 $('duration').onchange = () => durationChange(0)
 
 $('home').onclick = event => {

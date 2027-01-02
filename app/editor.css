@@ -161,7 +161,9 @@ textarea { resize: vertical }
 [data-theme="paper"] i { background: linear-gradient(145deg,#fff1d4 0 39%,#e2a761 40% 61%,#a74b29 62%) }
 [data-theme="mono"] i { background: linear-gradient(145deg,#e1e2e8 0 39%,#81828a 40% 61%,#33333b 62%) }
 .stepper { display: flex; align-items: center; color: #eee; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; font-size: 14px }
-.stepper input#duration { width: 2.4ch; margin: 0; padding: 0; font: 14px var(--mono); border: 0; background: transparent; appearance: textfield; text-align: right }
+.stepper input#duration { width: 2.4ch; margin: 0; padding: 0; font: 14px var(--mono); color: #eee; border: 0; background: transparent; appearance: textfield; text-align: right }
+.stepper input#duration:focus { box-shadow: none }
+.stepper span:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px }
 #duration::-webkit-inner-spin-button, #duration::-webkit-outer-spin-button { appearance: none; margin: 0 }
 .stepper span { margin-right: 6px; color: var(--muted); font: 14px var(--mono) }
 .stepper i svg { width: 14px }
@@ -195,6 +197,7 @@ dialog progress { accent-color: var(--accent); width: 100%; margin-top: 16px }
 body.wide { overflow: hidden }
 .wide .player { position: fixed; inset: 0; z-index: 5; background: #08080b; display: grid; align-content: center; justify-items: center; border: 0; border-radius: 0 }
 .wide .player > * { width: min(100%, calc((100dvh - 82px) * 16 / 9)) }
+.wide .transport { min-width: min(100%, 480px) }
 
 @media (min-width: 1680px) {
   .workspace { padding-top: 52px }
@@ -218,9 +221,11 @@ body.wide { overflow: hidden }
   .source { height: clamp(185px, 30dvh, 240px) }
   .transport { min-height: 60px; padding-block: 9px }
 }
-@media (max-width: 920px) {
+@media (max-width: 920px) and (min-height: 520px) {
   .mast { position: sticky; top: 0; z-index: 4 }
   html { scroll-padding-top: 76px }
+}
+@media (max-width: 920px) {
   .wrap { width: 92%; max-width: 780px }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 35px; padding: 24px 0 }
   .bar { height: 66px }

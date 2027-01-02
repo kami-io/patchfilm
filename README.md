@@ -29,7 +29,7 @@ A counter displays a dash when the value is zero. Two characters fix it. The [ni
 
 You can write the title and evidence first. With an example or a blank film open, use **Open**, **Paste** or drag in a diff. PatchFilm keeps your edits and clears untouched sample text. Using these controls to import a second diff starts a new film. Export your editable project first if you want to keep both.
 
-Focus a player control and press `1` for **Before**, `2` for **Patch** or `3` for **After**. The film pauses at that scene. You can still type numbers in the editor.
+Focus a player control and press `1` for **Before**, `2` for **Patch** or `3` for **After**. The film pauses at that scene. With the timeline slider focused, press **Space** to play or pause and use the arrow keys to scrub. You can still type numbers in the editor.
 
 | Export | Best for |
 | --- | --- |

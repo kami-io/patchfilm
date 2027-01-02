@@ -76,10 +76,15 @@ export function player() {
   })
 
   $('player').addEventListener('keydown', event => {
-    if (!svg || $('modal').open || event.defaultPrevented || event.repeat || event.isComposing) return
+    if (!svg || $('modal').open || event.defaultPrevented || event.isComposing) return
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     if (event.target.isContentEditable || event.target.closest('input:not([type=range]), textarea, select')) return
-    if (!/^[123]$/.test(event.key)) return
+    if (event.target === $('seek') && event.code === 'Space') {
+      event.preventDefault()
+      if (!event.repeat) toggle()
+      return
+    }
+    if (event.repeat || !/^[123]$/.test(event.key)) return
     event.preventDefault()
     segments[Number(event.key) - 1].click()
   })

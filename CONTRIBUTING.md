@@ -17,6 +17,17 @@ node skills/patchfilm/scripts/patchfilm.mjs --demo -o film.svg
 
 To work on the editor, serve this directory as static files on your own machine. One option with Python 3 is `python -m http.server 8000 --bind 127.0.0.1`. Open [the local editor](http://127.0.0.1:8000/). Opening `index.html` directly can block ES module loading.
 
+## Check keyboard and touch controls
+
+Run the optional browser checks with Node.js, Playwright and Chromium. From a clean checkout, run these commands once to install the test tools.
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+npx playwright-core install chromium
+```
+
+Run `node --test scripts/check-editor.mjs` after changing the editor. It loads the source files in an offline browser context. To use an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable. The regular `npm test` suite still runs without these tools.
+
 ## Build the standalone editor
 
 Run `npm run portable` to produce `dist/patchfilm.html` and `dist/SHA256SUMS`. This optional release step uses `npm exec` to download the pinned version of esbuild on first use. All runtime assets, examples and license notices are embedded in the HTML.
