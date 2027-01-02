@@ -506,8 +506,12 @@ test('CLI --markdown stderr warnings reflect only the visible Markdown transcrip
   assert.match(hiddenCtrl.stderr, /shortened with an ellipsis/)
   assert.doesNotMatch(hiddenCtrl.stderr, /displayed safely/)
 
-  const clippedWs = '@@ -1,2 +1,2 @@\n-' + 'a'.repeat(100) + '  \n-' + 'b'.repeat(100) + '  \n+' + 'a'.repeat(100) + '\n+' + 'b'.repeat(100) + '\n'
+  // Reordered lines keep the whitespace markers outside the visible frame.
+  const clippedWs = '@@ -1,2 +1,2 @@\n-' + 'a'.repeat(100) + '  \n-' + 'b'.repeat(100) + '  \n+' + 'b'.repeat(100) + '\n+' + 'a'.repeat(100) + '\n'
   const wsOut = runCli(['--markdown'], clippedWs)
+  assert.equal(wsOut.status, 0, wsOut.stderr)
+  assert.match(wsOut.stdout, /-a+…\n-b+…\n\+b+…\n\+a+…/)
+  assert.doesNotMatch(wsOut.stdout, /··|Arrows/)
   assert.match(wsOut.stderr, /shortened with an ellipsis/)
   assert.doesNotMatch(wsOut.stderr, /Arrows indicate tabs/)
 
@@ -539,15 +543,31 @@ test('literal arrows and middle dots are not evidence of a visible whitespace ed
     ' docs → example',
     '-' + first + '  ',
     '-' + second + '  ',
-    '+' + first,
     '+' + second,
+    '+' + first,
   ].join('\n')
   const result = runCli(['--markdown'], patch)
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /→ docs · /)
   assert.match(result.stderr, /shortened with an ellipsis/)
   assert.doesNotMatch(result.stdout + result.stderr, /Arrows/)
-  assert.equal(compose({ patch }).markdown(), result.stdout)
+  const film = compose({ patch })
+  assert.ok(film.rows.some(row => row.text.endsWith('··')))
+  assert.equal(film.markdown(), result.stdout)
+})
+
+test('panning ordered replacements reveals real whitespace markers in both exports', () => {
+  const a = '→ docs · ' + 'x'.repeat(100)
+  const b = 'b'.repeat(100)
+  const patch = ['@@ -1,2 +1,2 @@', '-' + a + '  ', '-' + b + '\t;', '+' + a, '+' + b + '  ;'].join('\n')
+  const film = compose({ patch })
+  const result = runCli(['--markdown'], patch)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /-…x+··\n-…b+→ ;\n\+…x+\n\+…b+  ;/)
+  assert.deepEqual(parseTranscript(result.stdout).blocks[0].body.map(line => line.slice(1)), svgPatchLines(film))
+  assert.match(result.stdout, /Arrows \(→\)/)
+  assert.match(result.stderr, /Arrows indicate tabs/)
+  assert.match(result.stderr, /shortened with an ellipsis/)
 })
 
 test('non-ASCII leading and trailing spaces stay intact across Markdown and SVG without false warnings', () => {

@@ -105,7 +105,7 @@ Use one UTF-8 unified diff with textual hunks. The limits are 1 MiB, 30,000 line
 
 A film shows up to eight diff rows at a time. Counts refer to what you see. If two long lines differ only near the end, PatchFilm shifts both lines together so you can see the first change in Before, Patch and After. A leading `…` marks the hidden prefix. The editable project keeps the full lines.
 
-This works for one removed line followed by one added line. Larger blocks keep their left edge, even if part of the block falls outside the eight rows. Check the preview for ellipses before sharing. The CLI writes clipping warnings to stderr.
+For several consecutive replacements, the full block must fit in the eight rows and have as many removals as additions. PatchFilm compares lines in order and shifts a pair only when its shared prefix distinguishes it from the other lines. Check the preview for ellipses before sharing. The CLI writes clipping warnings to stderr.
 
 Tabs appear as arrows and trailing spaces as dots when they explain a whitespace-only edit. Nonbreaking spaces and Japanese full-width spaces stay in the code, even at the start of a line.
 

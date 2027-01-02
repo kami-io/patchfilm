@@ -227,6 +227,76 @@ test('a late replacement uses the same window and emphasis in all three scenes',
   assert.equal(film.document.patch, patch)
 })
 
+function sceneLines(film, stage = 'patch') {
+  return Array.from(film.svg(stage).matchAll(/<text x="202"[^>]*>(.*?)<\/text>/g),
+    match => match[1].replace(/<[^>]*>/g, ''))
+}
+
+test('adjacent late replacements keep their text and marks aligned across scenes', () => {
+  const first = '  const a = registry.projects.currentWorkspace.notifications.email.delivery.schedule.configure('
+  const second = '  const b = registry.projects.currentWorkspace.notifications.sms.delivery.schedule.configure('
+  const patch = ['@@ -1,2 +1,2 @@', '-' + first + 'false)', '-' + second + 'false)',
+    '+' + first + 'true)', '+' + second + 'true)'].join('\n')
+  const film = compose({ patch })
+  const lines = sceneLines(film)
+  assert.match(lines[0], /^….*email\.delivery\.schedule\.configure\(false\)$/)
+  assert.match(lines[1], /^….*sms\.delivery\.schedule\.configure\(false\)$/)
+  assert.deepEqual(lines.slice(2), lines.slice(0, 2).map(line => line.replace('false', 'true')))
+  assert.deepEqual(sceneLines(film, 'before'), lines.slice(0, 2))
+  assert.deepEqual(sceneLines(film, 'after'), lines.slice(2))
+  const marks = Array.from(film.svg('patch').matchAll(/class="pfMark"[^>]* x="([^"]+)"/g), m => Number(m[1]))
+  assert.deepEqual(marks, lines.map(line => 200 + line.search(/false|true/) * 18 * 0.605))
+  assert.equal(film.document.patch, patch)
+  assert.ok(film.warnings.some(w => w.includes('ellipsis')))
+})
+
+test('multi-row pans respect grapheme boundaries, clipping and the end marker', () => {
+  const a = 'a' + '👩‍💻e\u0301'.repeat(40)
+  const b = 'b'.repeat(80)
+  const patch = ['@@ -1,2 +1,2 @@', '-' + a + '🔥', '-' + b + 'old', '\\ No newline at end of file',
+    '+' + a + '💧', '+' + b + 'new'].join('\n')
+  const lines = sceneLines(compose({ patch }))
+  assert.match(lines[0], /^…(?:👩‍💻e\u0301)+🔥$/u)
+  assert.equal(lines[2], lines[0].replace('🔥', '💧'))
+  assert.match(lines[1], /^…b+old \[no EOL\]$/)
+  assert.match(lines[3], /^…b+new$/)
+
+  const visible = 'a'.repeat(85)
+  const hidden = 'b'.repeat(86)
+  const edge = ['@@ -1,2 +1,2 @@', '-' + visible + 'e\u0301tail', '-' + hidden + 'e\u0301tail',
+    '+' + visible + 'etail', '+' + hidden + 'etail'].join('\n')
+  const mixed = sceneLines(compose({ patch: edge }))
+  assert.equal(mixed[0], visible + 'e\u0301…')
+  assert.equal(mixed[2], visible + 'e…')
+  assert.match(mixed[1], /^…b+e\u0301tail$/)
+  assert.match(mixed[3], /^…b+etail$/)
+
+  // Even one cluster can exceed the renderer's sample. Skip it whole.
+  const long = 'x'.repeat(100) + 'e' + '\u0301'.repeat(1300)
+  const huge = ['@@ -1,2 +1,2 @@', '-' + long + 'old', '-one', '+' + long + 'new', '+two'].join('\n')
+  assert.deepEqual(sceneLines(compose({ patch: huge })), ['…old', 'one', '…new', 'two'])
+})
+
+test('multi-row pans require clear positional pairs and a complete block', () => {
+  const a = 'a'.repeat(100)
+  const b = 'b'.repeat(100)
+  const rows = ['-' + a + 'old', '-' + b + 'old', '+' + a + 'new', '+' + b + 'new']
+  const context = Array(4).fill(' ctx')
+  for (const [header, body, start] of [
+    ['@@ -1,2 +1,2 @@', ['-' + a + 'oldA', '-' + a + 'oldB', '+' + a + 'newB', '+' + a + 'newA'], 1],
+    ['@@ -1,2 +1,2 @@', ['-' + a + 'same', '-' + a + 'same', '+' + a + 'first', '+' + a + 'second'], 1],
+    ['@@ -1,2 +1,3 @@', [...rows, '+extra'], 1],
+    ['@@ -1,7 +1,6 @@', ['-out', ...rows, ...context], 2],
+    ['@@ -1,6 +1,7 @@', [...context, ...rows, '+out'], 1],
+  ]) {
+    const film = compose({ patch: [header, ...body].join('\n'), start })
+    assert.equal(sceneLines(film).some(line => line.startsWith('…')), false)
+    assert.doesNotMatch(film.svg('patch'), /class="pfMark"/)
+  }
+  const patch = ['@@ -1,7 +1,7 @@', ' hidden', ...rows, ...context].join('\n')
+  assert.match(sceneLines(compose({ patch, start: 2 }))[0], /^…a+old$/)
+})
+
 test('long insertions and deletions keep the shared Unicode prefix intact', () => {
   const prefix = 'e\u0301👩‍💻'.repeat(90)
   const short = prefix + ')'

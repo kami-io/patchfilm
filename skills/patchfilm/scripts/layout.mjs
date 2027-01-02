@@ -12,8 +12,7 @@ function count(rows, kind) {
 }
 
 // Pair a replacement only when the removed and added blocks have the same
-// size and neither end is clipped by the excerpt window. Only pan a single
-// replacement, never guess across a larger block.
+// size and neither end is clipped by the excerpt window. Never reorder rows.
 function changes(rows, margin, columns, beforeKind, afterKind) {
   const starts = new Map()
   const spans = new Map()
@@ -29,18 +28,19 @@ function changes(rows, margin, columns, beforeKind, afterKind) {
     while (rows[i]?.kind === 'add') i++
     if (i - middle !== middle - start) continue
     if ((start === 0 && beforeKind === 'del') || (i === rows.length && afterKind === 'add')) continue
+    const block = rows.slice(start, i)
     for (let j = 0; j < i - middle; j++) {
       const left = rows[start + j]
       const right = rows[middle + j]
       const a = left.text
       const b = right.text
-      if (i - middle === 1) {
-        const from = replacementStart(a.slice(margin), b.slice(margin),
-          columns - (left.noNewline ? 9 : 0), columns - (right.noNewline ? 9 : 0))
-        if (from) {
-          starts.set(left, from)
-          starts.set(right, from)
-        }
+      const others = block.filter(row => row !== left && row !== right)
+      const from = replacementStart(a.slice(margin), b.slice(margin),
+        columns - (left.noNewline ? 9 : 0), columns - (right.noNewline ? 9 : 0),
+        others.map(row => row.text.slice(margin)))
+      if (from) {
+        starts.set(left, from)
+        starts.set(right, from)
       }
       if (a.length + b.length > 512 || /[^\u0020-\u007e]/u.test(a + b)) continue
       let head = 0
