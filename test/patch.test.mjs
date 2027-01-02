@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parsePatch } from '../skills/patchfilm/scripts/patch.mjs';
+import { extractHunkPatch, parsePatch } from '../skills/patchfilm/scripts/patch.mjs';
 
 const MAX_BYTES = 1024 * 1024;
 const MAX_HUNKS = 2000;
@@ -330,6 +330,108 @@ test('handles --no-prefix paths and directories literally named a/ or b/', () =>
     hunks.map((h) => h.file),
     ['src/index.js', 'b/real.js', 'a/real.js', 'a/nested.js', 'b']
   );
+});
+
+// Joins file headers with a one-line hunk each and returns the displayed file names.
+function displayedFiles(...headers) {
+  const patch = headers.map((header) => [...header, '@@ -1 +1 @@', '-a', '+b', ''].join('\n')).join('');
+  return parsePatch(patch).map((hunk) => hunk.file);
+}
+
+test('removes the c/, i/ and w/ prefixes of diff.mnemonicPrefix', () => {
+  // These headers have the form that Git 2.54 writes.
+  assert.deepEqual(
+    displayedFiles(
+      // git diff, git diff --cached, git diff HEAD and git diff -R
+      ['diff --git i/src/demo.js w/src/demo.js', '--- i/src/demo.js', '+++ w/src/demo.js'],
+      ['diff --git c/src/demo.js i/src/demo.js', '--- c/src/demo.js', '+++ i/src/demo.js'],
+      ['diff --git c/src/demo.js w/src/demo.js', '--- c/src/demo.js', '+++ w/src/demo.js'],
+      ['diff --git w/src/demo.js i/src/demo.js', '--- w/src/demo.js', '+++ i/src/demo.js'],
+      // The file is in a real directory called w.
+      ['diff --git i/w/demo.js w/w/demo.js', '--- i/w/demo.js', '+++ w/w/demo.js'],
+      [
+        'diff --git "i/caf \\303\\251.txt" "w/caf \\303\\251.txt"',
+        '--- "i/caf \\303\\251.txt"\t',
+        '+++ "w/caf \\303\\251.txt"\t',
+      ],
+      ['diff --git c/my file.txt i/my file.txt', '--- c/my file.txt\t', '+++ i/my file.txt\t'],
+      [
+        'diff --git c/src/old.js i/src/new.js',
+        'similarity index 83%',
+        'rename from src/old.js',
+        'rename to src/new.js',
+        '--- c/src/old.js',
+        '+++ i/src/new.js',
+      ]
+    ),
+    [
+      'src/demo.js',
+      'src/demo.js',
+      'src/demo.js',
+      'src/demo.js',
+      'w/demo.js',
+      'caf é.txt',
+      'my file.txt',
+      'src/new.js',
+    ]
+  );
+
+  const patch = [
+    'diff --git c/added.js i/added.js',
+    'new file mode 100644',
+    '--- /dev/null',
+    '+++ i/added.js',
+    '@@ -0,0 +1 @@',
+    '+x',
+    'diff --git "i/gon\\303\\251.js" "w/gon\\303\\251.js"',
+    'deleted file mode 100644',
+    '--- "i/gon\\303\\251.js"',
+    '+++ /dev/null',
+    '@@ -1 +0,0 @@',
+    '-y',
+    '',
+  ].join('\n');
+  const hunks = parsePatch(patch);
+  assert.deepEqual(hunks.map((hunk) => hunk.file), ['added.js', 'goné.js']);
+  assert.deepEqual(parsePatch(extractHunkPatch(patch, 1).patch), [hunks[0]]);
+});
+
+test('keeps real directories called c, i or w', () => {
+  assert.deepEqual(
+    displayedFiles(
+      ['diff --git w/demo.js w/demo.js', '--- w/demo.js', '+++ w/demo.js'],
+      // Moved from i/ to w/ with --no-prefix.
+      [
+        'diff --git i/demo.js w/demo.js',
+        'similarity index 83%',
+        'rename from i/demo.js',
+        'rename to w/demo.js',
+        '--- i/demo.js',
+        '+++ w/demo.js',
+      ],
+      // The rename above says nothing about the next file.
+      ['diff --git i/next.js w/next.js', '--- i/next.js', '+++ w/next.js'],
+      ['diff --git a/w/demo.js b/w/demo.js', '--- a/w/demo.js', '+++ b/w/demo.js'],
+      // The header does not match the two file lines.
+      ['diff --git i/other.js w/other.js', '--- i/demo.js', '+++ w/demo.js'],
+      ['diff --git x/demo.js w/demo.js', '--- x/demo.js', '+++ w/demo.js'],
+      // A plain unified patch has no header.
+      ['diff -u i/demo.js w/demo.js', '--- i/demo.js', '+++ w/demo.js']
+    ),
+    ['w/demo.js', 'w/demo.js', 'next.js', 'w/demo.js', 'w/demo.js', 'w/demo.js', 'w/demo.js']
+  );
+
+  // Neither does the rename of a binary file.
+  const binary = 'diff --git c/a.png i/b.png\nsimilarity index 90%\nrename from a.png\nrename to b.png\nGIT binary patch\nliteral 4\nLcmZQzU|<0R0000\n\n';
+  const text = 'diff --git c/next.js i/next.js\n--- c/next.js\n+++ i/next.js\n@@ -1 +1 @@\n-a\n+b\n';
+  assert.equal(parsePatch(binary + text)[0].file, 'next.js');
+
+  const added = 'new file mode 100644\n--- /dev/null\n+++ i/demo.js\n@@ -0,0 +1 @@\n+x\n';
+  const deleted = 'deleted file mode 100644\n--- i/demo.js\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n';
+  for (const patch of [added, deleted]) {
+    assert.equal(parsePatch(`diff --git i/demo.js i/demo.js\n${patch}`)[0].file, 'i/demo.js');
+    assert.equal(parsePatch(patch.slice(patch.indexOf('---')))[0].file, 'i/demo.js');
+  }
 });
 
 test('supports unprefixed hunks without file headers and zero-context (-U0) hunks', () => {

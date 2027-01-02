@@ -285,12 +285,38 @@ function parseHeaderPath(rest) {
   return { path, quoted: false, rawToken: path };
 }
 
-function resolveDisplayPath(oldInfo, newInfo, gitDiffLine) {
+// With diff.mnemonicPrefix, Git writes c/ (commit), i/ (index) and w/ (working tree) instead of a/ and b/.
+// Real directories can have these names too, so the "diff --git" line has to show two different prefixes.
+function hasMnemonicPrefixes(oldInfo, newInfo, gitDiffLine, renameTo) {
+  const newIsNull = newInfo.path === '/dev/null';
+  const token = (newIsNull ? oldInfo : newInfo).rawToken;
+  const withPrefix = (prefix) => token.replace(/^("?)[ciw]\//, `$1${prefix}`);
+
+  // An added or deleted file shows only one name, so try each prefix for the other one.
+  const others =
+    newIsNull || oldInfo.path === '/dev/null'
+      ? ['c/', 'i/', 'w/'].map(withPrefix)
+      : [oldInfo.rawToken];
+
+  return others.some((other) => {
+    const prefix = /^"?([ciw]\/)./.exec(other)?.[1];
+    if (!prefix || !/^"?[ciw]\/./.test(token) || withPrefix(prefix) === token) return false;
+    // Without prefixes, two names differ only after a rename or copy. That header has the real name.
+    if (renameTo === null ? withPrefix(prefix) !== other : withPrefix('') !== renameTo) return false;
+    return gitDiffLine === `diff --git ${newIsNull ? `${token} ${other}` : `${other} ${token}`}`;
+  });
+}
+
+function resolveDisplayPath(oldInfo, newInfo, gitDiffLine, renameTo = null) {
   const oldIsNull = oldInfo.path === '/dev/null';
   const newIsNull = newInfo.path === '/dev/null';
 
   if (oldIsNull && newIsNull) {
     throw new Error('Malformed file header: both paths are /dev/null.');
+  }
+
+  if (hasMnemonicPrefixes(oldInfo, newInfo, gitDiffLine, renameTo)) {
+    return { file: (newIsNull ? oldInfo : newInfo).path.slice(2), oldIsNull, newIsNull };
   }
 
   if (newIsNull) {
@@ -510,6 +536,7 @@ function parsePatchInternal(text, collectMeta = false) {
   let currentHeaderStart = -1;
   let currentHeaderClean = false;
   let currentGitDiffLine = null;
+  let currentRenameTo = null;
   let i = 0;
 
   while (i < lines.length) {
@@ -532,6 +559,7 @@ function parsePatchInternal(text, collectMeta = false) {
         mode = 'section-header';
         currentFile = null;
         currentGitDiffLine = line;
+        currentRenameTo = null;
         i++;
         continue;
       }
@@ -569,6 +597,7 @@ function parsePatchInternal(text, collectMeta = false) {
       mode = 'section-header';
       currentFile = null;
       currentGitDiffLine = line;
+      currentRenameTo = null;
       i++;
       continue;
     }
@@ -601,6 +630,7 @@ function parsePatchInternal(text, collectMeta = false) {
         continue;
       }
       if (isGitExtendedHeader(line) || SVN_SEPARATOR_RE.test(line)) {
+        currentRenameTo = /^(?:rename|copy) to (.+)$/.exec(line)?.[1] ?? currentRenameTo;
         i++;
         continue;
       }
@@ -612,7 +642,7 @@ function parsePatchInternal(text, collectMeta = false) {
         const newRest = lines[i + 1].slice(4);
         const oldInfo = parseHeaderPath(oldRest);
         const newInfo = parseHeaderPath(newRest);
-        currentFile = resolveDisplayPath(oldInfo, newInfo, currentGitDiffLine);
+        currentFile = resolveDisplayPath(oldInfo, newInfo, currentGitDiffLine, currentRenameTo);
         if (collectMeta) {
           currentHeaderStart = i;
           currentHeaderClean = isCleanFileHeader(oldRest, newRest, oldInfo, newInfo, currentFile);
