@@ -484,6 +484,63 @@ test('browser exportPanel downloads .md using shared renderer without clearing d
   assert.equal(await blob.text(), renderMarkdown(examples.lit))
 })
 
+test('browser exportPanel copies the Markdown transcript and keeps download available on failure', async t => {
+  const dom = fakeDom(t)
+  const film = compose(examples.lit)
+  const writes = []
+  let clipboardError = null
+  const clipboard = {
+    writeText: async text => {
+      if (clipboardError) throw clipboardError
+      writes.push(text)
+    },
+  }
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { ...globalThis.navigator, clipboard },
+  })
+  t.after(() => {
+    if (navigatorDescriptor) Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
+    else delete globalThis.navigator
+  })
+
+  let lastNotice = ''
+  const dialog = { open: true, close() { this.open = false } }
+  exportPanel({
+    film,
+    position: 0.5,
+    dialog,
+    panel: dom.panel,
+    notify: msg => { lastNotice = msg },
+    saved: () => {},
+  })
+
+  const buttons = dom.panel.children.filter(el => el.tagName === 'BUTTON')
+  const copyBtn = buttons.find(b => /Copy Markdown transcript/.test(b.innerHTML))
+  assert.ok(copyBtn, 'Export panel should include a separate copy button')
+  const downloadBtn = buttons.find(b => /Markdown transcript/.test(b.innerHTML) && /<strong>\.md<\/strong>/.test(b.innerHTML))
+  assert.ok(downloadBtn, 'Markdown download should remain available')
+
+  await copyBtn.onclick()
+  assert.deepEqual(writes, [renderMarkdown(examples.lit)])
+  assert.equal(lastNotice, 'Markdown transcript copied')
+  assert.equal(dialog.open, true)
+  assert.equal(dom.downloads.length, 0)
+
+  clipboardError = new Error('Clipboard permission denied')
+  await copyBtn.onclick()
+  assert.match(lastNotice, /Clipboard unavailable\. Use Download Markdown instead\./)
+  assert.equal(dom.downloads.length, 0)
+
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { ...globalThis.navigator, clipboard: undefined },
+  })
+  await copyBtn.onclick()
+  assert.match(lastNotice, /Clipboard unavailable\. Use Download Markdown instead\./)
+})
+
 test('CLI --markdown stderr warnings reflect only the visible Markdown transcript', t => {
   const dir = scratch(t)
   const simple = '--- a/src/slug.js\n+++ b/src/slug.js\n@@ -1 +1 @@\n-old\n+new\n'

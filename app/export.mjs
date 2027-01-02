@@ -145,4 +145,21 @@ export function exportPanel({ film, position, dialog, panel, notify, saved }) {
     }
     panel.insertBefore(button, instructions)
   }
+
+  const copyMarkdown = document.createElement('button')
+  copyMarkdown.type = 'button'
+  copyMarkdown.className = 'choice'
+  copyMarkdown.innerHTML = `${icon('copy')}<span>Copy Markdown transcript<small>Copy the same transcript as the Markdown download.</small></span>`
+  copyMarkdown.onclick = async () => {
+    copyMarkdown.disabled = true
+    try {
+      await navigator.clipboard.writeText(film.markdown())
+      notify('Markdown transcript copied')
+    } catch {
+      notify('Clipboard unavailable. Use Download Markdown instead.')
+    } finally {
+      copyMarkdown.disabled = false
+    }
+  }
+  panel.append(copyMarkdown)
 }
