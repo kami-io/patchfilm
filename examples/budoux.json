@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "patch": "--- a/output.tokens.html\n+++ b/output.tokens.html\n@@ -1,6 +1,7 @@\n <p style=\"word-break: keep-all; overflow-wrap: anywhere;\">\n 今日は&#8203;天気です。\n+</p>\n <span style=\"word-break: keep-all; overflow-wrap: anywhere;\">\n <hr>\n 明日は&#8203;雨です。\n </span>",
+  "title": "Keep Japanese phrases together",
+  "command": "getComputedStyle(el).wordBreak",
+  "before": "normal",
+  "after": "keep-all",
+  "theme": "paper",
+  "duration": 10,
+  "hunk": 1,
+  "start": 1,
+  "repro": "<p>今日は天気です。<hr>明日は雨です。",
+  "reproFile": "input.html"
+}

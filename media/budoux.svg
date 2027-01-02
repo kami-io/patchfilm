@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="pfTitle pfDesc">
+<title id="pfTitle">Keep Japanese phrases together</title>
+<desc id="pfDesc">output.tokens.html · Code change</desc>
+<style>@media (prefers-reduced-motion:no-preference){
+@keyframes pf0{0%{opacity:1;transform:translate(0px,0px)}27%{opacity:1;transform:translate(0px,0px)}30.5%{opacity:0;transform:translate(0px,-13px)}100%{opacity:0;transform:translate(0px,0px)}} .pf0{animation:pf0 10s linear infinite}
+@keyframes pf1{0%{opacity:0;transform:translate(0px,0px)}29%{opacity:0;transform:translate(0px,13px)}32%{opacity:1;transform:translate(0px,0px)}67%{opacity:1;transform:translate(0px,0px)}70.5%{opacity:0;transform:translate(0px,-13px)}100%{opacity:0;transform:translate(0px,0px)}} .pf1{animation:pf1 10s linear infinite}
+@keyframes pf2{0%{opacity:0;transform:translate(0px,0px)}69%{opacity:0;transform:translate(0px,13px)}72%{opacity:1;transform:translate(0px,0px)}100%{opacity:1;transform:translate(0px,0px)}} .pf2{animation:pf2 10s linear infinite}
+@keyframes pfMark{0%{opacity:1;transform:translate(0px,0px)}32%{opacity:1;transform:translate(0px,0px)}40%{opacity:0.36;transform:translate(0px,0px)}46%{opacity:1;transform:translate(0px,0px)}54%{opacity:0.42;transform:translate(0px,0px)}64%{opacity:1;transform:translate(0px,0px)}100%{opacity:1;transform:translate(0px,0px)}} .pfMark{animation:pfMark 10s linear infinite}
+@keyframes pfDelete{0%{opacity:1;transform:translate(0px,0px)}29%{opacity:0.36;transform:translate(-12px,0px)}35%{opacity:1;transform:translate(0px,0px)}100%{opacity:1;transform:translate(0px,0px)}} .pfDelete{animation:pfDelete 10s linear infinite}
+@keyframes pfInsert{0%{opacity:1;transform:translate(0px,0px)}29%{opacity:0.15;transform:translate(20px,0px)}35%{opacity:0.15;transform:translate(20px,0px)}40%{opacity:1;transform:translate(0px,0px)}100%{opacity:1;transform:translate(0px,0px)}} .pfInsert{animation:pfInsert 10s linear infinite}
+@keyframes pfBirds{0%{opacity:0;transform:translate(-105px,13px)}12%{opacity:1;transform:translate(-80px,5px)}38%{opacity:1;transform:translate(-21px,-6px)}60%{opacity:1;transform:translate(21px,-1px)}88%{opacity:1;transform:translate(82px,-23px)}100%{opacity:0;transform:translate(105px,-25px)}} .pfBirds{animation:pfBirds 10s linear infinite}
+@keyframes pfTide{0%{opacity:1;transform:translate(0px,0px)}25%{opacity:1;transform:translate(12px,7px)}50%{opacity:1;transform:translate(0px,-3px)}75%{opacity:1;transform:translate(-14px,-8px)}100%{opacity:1;transform:translate(0px,0px)}} .pfTide{animation:pfTide 10s linear infinite}
+@keyframes pfTime{from{transform:translate(64px,670px) scaleX(0)}to{transform:translate(64px,670px) scaleX(1)}}
+.pfTime{animation:pfTime 10s linear infinite}
+}</style>
+<defs>
+<radialGradient id="glow" cx="82%" cy="17%" r="80%" gradientTransform="translate(0 -.064) scale(1 1.38)">
+  <stop stop-color="#e3b584"/><stop offset="1" stop-color="#efe8d6"/>
+</radialGradient>
+<linearGradient id="sun" x2="0" y2="1">
+  <stop stop-color="#d2351c"/><stop offset="1" stop-color="#933a20"/>
+</linearGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#glow)"/>
+<circle cx="1056" cy="145" r="112" fill="url(#sun)"/>
+<g fill="none" stroke="#933a20" stroke-width="1" opacity=".27">
+  <circle cx="1056" cy="145" r="125"/><circle cx="1056" cy="145" r="134"/>
+  <path d="M885 95h98q11 0 11 -7t-11 -7h-37q-8 0 -8 -5t8 -5h131M1090 113h65q7 0 7 -6t-7 -6h-37M1138 94h170"/>
+  <g class="pfTide" opacity="1" transform="translate(0 -3)"><path d="M-20 642 C190 598 215 768 542 704 S1050 660 1320 587"/><path d="M-20 653 C190 610 215 774 542 711 S1050 673 1320 596"/><path d="M-20 664 C190 622 215 780 542 718 S1050 686 1320 605"/><path d="M-20 675 C190 634 215 786 542 725 S1050 699 1320 614"/><path d="M-20 686 C190 646 215 792 542 732 S1050 712 1320 623"/><path d="M-20 697 C190 658 215 798 542 739 S1050 725 1320 632"/><path d="M-20 708 C190 670 215 804 542 746 S1050 738 1320 641"/><path d="M-20 719 C190 682 215 810 542 753 S1050 751 1320 650"/><path d="M-20 730 C190 694 215 816 542 760 S1050 764 1320 659"/><path d="M-20 741 C190 706 215 822 542 767 S1050 777 1320 668"/></g>
+</g>
+<g fill="#efe8d6">
+  <path opacity=".36" d="M530 249L672 170 732 185 798 153 815 159 878 127 907 134 930 126 1003 153 1022 144 1042 149 1132 105 1153 111 1204 71 1235 90 1280 65V230Z"/>
+  <path opacity=".67" d="M609 202L695 183 722 185 804 163 837 151 949 178 972 162 986 166 1008 146 1061 164 1122 140 1144 143 1221 97 1231 105 1280 80V232Z"/>
+  <path d="M753 224L850 196 915 207 995 167 1035 190 1091 165 1110 171 1194 140 1217 145 1280 122V248Z"/>
+  <path class="pfBirds" opacity="1" transform="translate(1.9090909090909065 -3.272727272727273)" d="M984 100q14 -3 25 6 8 -11 21 -10 -12 3 -19 15l-4 1q-9 -10 -23 -12M1048 70q12 -1 20 5 5 -7 15 -7 -8 3 -14 11l-3 1q-7 -8 -18 -10M1084 94q7 -1 15 3 6 -4 13 -4 -7 2 -12 8h-2q-6 -5 -14 -7"/>
+</g><g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"><g font-family="Inter, Helvetica Neue, Arial, sans-serif">
+    <text x="65" y="135" font-size="37" fill="#31241e" font-weight="700" letter-spacing="-1">Keep Japanese phrases together</text>
+  </g>
+  <rect x="64" y="182" width="1152" height="370" rx="20" fill="#efe8d6" opacity=".28"/>
+  <rect x="64" y="174" width="1152" height="370" rx="20" fill="#fffaf0" stroke="#c9ae8d" stroke-width="2"/>
+  <path d="M65 241H1215" stroke="#c9ae8d" stroke-width="1.5"/>
+  <path d="M104 201l-7 7 7 7m20 -14 7 7 -7 7m-6 -19 -8 24" fill="none" stroke="#756458" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g><g data-layer="0" class="pf0" opacity="0" transform="translate(0 -9.352517985611511)"><g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace">
+      <circle cx="76" cy="58" r="8" fill="#a82e23"/>
+      <text x="101" y="65" font-size="21" fill="#31241e" font-weight="700" letter-spacing="3" xml:space="preserve">01  /  BEFORE</text>
+      <text x="150" y="216" font-size="22" fill="#29221e" font-weight="600">input.html</text>
+      <text x="1178" y="216" font-size="22" fill="#756458" text-anchor="end" xml:space="preserve">Example</text>
+      <g>
+      <text x="148" y="399" font-size="20" fill="#756458" text-anchor="end">1</text>
+      <text x="202" y="401" fill="#29221e" font-size="25" xml:space="preserve">&lt;p&gt;今日は天気です。&lt;hr&gt;明日は雨です。</text>
+    </g>
+      <path d="M72 596l10 10 -10 10m18 0h14" fill="none" stroke="#31241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="122" y="614" font-size="23" fill="#31241e" >getComputedStyle(el).wordBreak</text><text x="1214" y="614" font-size="30" fill="#a82e23" text-anchor="end" font-weight="600">normal</text>
+    </g></g>
+<g data-layer="1" class="pf1" opacity="1" transform="translate(0 0)"><g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace">
+      <circle cx="76" cy="58" r="8" fill="#31241e"/>
+      <text x="101" y="65" font-size="21" fill="#31241e" font-weight="700" letter-spacing="3" xml:space="preserve">02  /  PATCH</text>
+      <text x="150" y="216" font-size="22" fill="#29221e" font-weight="600">output.tokens.html</text>
+      <text x="1178" y="216" font-size="22" fill="#756458" text-anchor="end" xml:space="preserve">−0   +1</text>
+      <g>
+      <text x="148" y="282" font-size="20" fill="#756458" text-anchor="end">1</text>
+      <text x="202" y="284" fill="#29221e" font-size="25" xml:space="preserve" textLength="877" lengthAdjust="spacingAndGlyphs">&lt;p style=<tspan fill="#32613a">&quot;word-break: keep-all; overflow-wrap: anywhere;&quot;</tspan>&gt;</text>
+    </g>
+<g>
+      <text x="148" y="321" font-size="20" fill="#756458" text-anchor="end">2</text>
+      <text x="202" y="323" fill="#29221e" font-size="25" xml:space="preserve">今日は&amp;#<tspan fill="#883e10">8203</tspan>;天気です。</text>
+    </g>
+<g class="pfInsert" opacity="1" transform="translate(0 0)"><rect x="66" y="336" width="1148" height="34" fill="#daf1dd"/>
+      <rect x="65" y="336" width="5" height="34" fill="#056339"/>
+      <text x="167" y="361" font-size="24" fill="#056339" font-weight="700">+</text>
+      <text x="148" y="360" font-size="20" fill="#056339" text-anchor="end">3</text>
+      <text x="202" y="362" fill="#29221e" font-size="25" xml:space="preserve" textLength="61" lengthAdjust="spacingAndGlyphs">&lt;/p&gt;</text>
+    </g>
+<g>
+      <text x="148" y="399" font-size="20" fill="#756458" text-anchor="end">4</text>
+      <text x="202" y="401" fill="#29221e" font-size="25" xml:space="preserve" textLength="923" lengthAdjust="spacingAndGlyphs">&lt;span style=<tspan fill="#32613a">&quot;word-break: keep-all; overflow-wrap: anywhere;&quot;</tspan>&gt;</text>
+    </g>
+<g>
+      <text x="148" y="438" font-size="20" fill="#756458" text-anchor="end">5</text>
+      <text x="202" y="440" fill="#29221e" font-size="25" xml:space="preserve" textLength="61" lengthAdjust="spacingAndGlyphs">&lt;hr&gt;</text>
+    </g>
+<g>
+      <text x="148" y="477" font-size="20" fill="#756458" text-anchor="end">6</text>
+      <text x="202" y="479" fill="#29221e" font-size="25" xml:space="preserve">明日は&amp;#<tspan fill="#883e10">8203</tspan>;雨です。</text>
+    </g>
+<g>
+      <text x="148" y="516" font-size="20" fill="#756458" text-anchor="end">7</text>
+      <text x="202" y="518" fill="#29221e" font-size="25" xml:space="preserve" textLength="106" lengthAdjust="spacingAndGlyphs">&lt;/span&gt;</text>
+    </g>
+      <path d="M72 596l10 10 -10 10m18 0h14" fill="none" stroke="#31241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="122" y="614" font-size="23" fill="#31241e" >getComputedStyle(el).wordBreak</text><text x="1214" y="614" font-size="30" fill="#31241e" text-anchor="end" font-weight="600">normal → keep-all</text>
+    </g></g>
+<g data-layer="2" class="pf2" opacity="0" transform="translate(0 9.420289855072463)"><g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace">
+      <circle cx="76" cy="58" r="8" fill="#056339"/>
+      <text x="101" y="65" font-size="21" fill="#31241e" font-weight="700" letter-spacing="3" xml:space="preserve">03  /  AFTER</text>
+      <text x="150" y="216" font-size="22" fill="#29221e" font-weight="600">input.html</text>
+      <text x="1178" y="216" font-size="22" fill="#756458" text-anchor="end" xml:space="preserve">Example</text>
+      <g>
+      <text x="148" y="399" font-size="20" fill="#756458" text-anchor="end">1</text>
+      <text x="202" y="401" fill="#29221e" font-size="25" xml:space="preserve">&lt;p&gt;今日は天気です。&lt;hr&gt;明日は雨です。</text>
+    </g>
+      <path d="M72 596l10 10 -10 10m18 0h14" fill="none" stroke="#31241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="122" y="614" font-size="23" fill="#31241e" >getComputedStyle(el).wordBreak</text><text x="1214" y="614" font-size="30" fill="#056339" text-anchor="end" font-weight="600">keep-all</text>
+    </g></g>
+<path d="M64 672H1216" stroke="#31241e" stroke-opacity=".22" stroke-width="4"/>
+<rect data-playhead="" class="pfTime" transform="translate(64 670) scale(0.5 1)" width="1152" height="4" fill="#31241e"/>
+<path d="M409.6 668V676M870.4 668V676" stroke="#efe8d6" stroke-width="6"/>
+</svg>

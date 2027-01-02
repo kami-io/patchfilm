@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#efe8d6">
+  <meta name="description" content="Interactive before and after demo of Google BudouX pull request 1640, showing how an explicit closing paragraph tag keeps Japanese phrase wrapping active after a horizontal rule.">
+  <meta name="referrer" content="no-referrer">
+  <title>One closing tag changed the line break · PatchFilm</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="../../app/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="case.css">
+  <script src="case.js" defer></script>
+  <noscript><style>.stage-head, .card-foot { display: none }</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#specimen">Skip to live specimen</a>
+
+  <div class="sky-art" aria-hidden="true">
+    <svg viewBox="0 0 960 390" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMin slice">
+      <defs>
+        <radialGradient id="paper-glow" cx="80%" cy="32%" r="62%">
+          <stop offset="0%" stop-color="#e3b584" stop-opacity="0.7"/>
+          <stop offset="56%" stop-color="#efe3cd" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#f2eadc" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sun-disk" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4391f"/>
+          <stop offset="100%" stop-color="#9e371f"/>
+        </linearGradient>
+      </defs>
+      <rect width="960" height="390" fill="url(#paper-glow)"/>
+      <circle cx="786" cy="138" r="88" fill="url(#sun-disk)"/>
+      <g stroke="#933a20" stroke-width="1" opacity="0.28">
+        <circle cx="786" cy="138" r="101"/>
+        <circle cx="786" cy="138" r="113"/>
+        <path d="M598 98h100q10 0 10 -6.5t-10 -6.5h-34q-7 0 -7 -4.5t7 -4.5h106"/>
+        <path d="M802 116h74q8 0 8 -5.5t-8 -5.5h-40"/>
+        <path d="M852 94h108"/>
+      </g>
+      <!-- Original paper crane silhouettes -->
+      <g fill="#f6efe2">
+        <path d="M714 120 739 110 753 118 771 104 757 123 747 126 731 118Z" opacity="0.96"/>
+        <path d="M739 110 750 97 753 118Z" fill="#ffd9c4" opacity="0.84"/>
+        <path d="M778 90 798 83 808 89 821 79 811 93 803 95 792 89Z" opacity="0.92"/>
+        <path d="M798 83 806 74 808 89Z" fill="#ffd9c4" opacity="0.8"/>
+        <path d="M818 113 833 108 840 112 850 105 843 116 837 117 828 113Z" opacity="0.86"/>
+      </g>
+      <!-- Layered washi ridges -->
+      <path d="M368 248 498 174 562 190 638 154 682 166 752 128 798 144 872 104 916 118 960 90V268H368Z" fill="#efe7d7" opacity="0.46"/>
+      <path d="M448 260 568 196 626 204 712 166 768 184 842 150 888 164 960 128V278H448Z" fill="#f1e9da" opacity="0.74"/>
+      <path d="M538 276 654 224 718 234 800 198 858 214 920 186 960 198V296H538Z" fill="#f2eadc"/>
+    </svg>
+  </div>
+
+  <header class="mast">
+    <div class="shell mast-bar">
+      <a class="brand" href="../../" aria-label="PatchFilm home">
+        <img src="../../app/mark.svg" width="31" height="28" alt="">
+        <span>PatchFilm</span>
+      </a>
+      <nav class="mast-nav" aria-label="Case links">
+        <a class="nav-link" href="../../#budoux">Edit film</a>
+        <a class="nav-link nav-source" href="https://github.com/google/budoux/pull/1640" target="_blank" rel="noopener noreferrer">
+          <span>BudouX #1640</span>
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3h6v6M11 3 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="hanko" aria-hidden="true"></span>Google BudouX #1640</p>
+      <h1 id="hero-title">One closing tag changed the line break</h1>
+      <p class="lead">In Japanese, a line can end in the middle of a word. BudouX finds phrases that should stay together. Watch what happens to <span lang="ja">雨です。</span> in the second sentence, “It will rain tomorrow.”</p>
+    </section>
+
+    <section class="specimen-stage" id="specimen" aria-labelledby="specimen-heading">
+      <div class="stage-head">
+        <div class="stage-title-row">
+          <div class="slider-meta">
+            <label for="width-slider">Column width</label>
+            <output id="width-output" for="width-slider">5.25em</output>
+          </div>
+          <div class="presets" role="group" aria-label="Preset column widths">
+            <button type="button" class="preset" data-width="4.5">4.5em</button>
+            <button type="button" class="preset" data-width="5.25" aria-pressed="true">5.25em</button>
+            <button type="button" class="preset" data-width="7">7em</button>
+          </div>
+        </div>
+
+        <div class="slider-bar">
+          <h2 id="specimen-heading" class="sr-only">Live browser rendering</h2>
+          <input id="width-slider" type="range" min="4" max="8" step="0.25" value="5.25" aria-describedby="slider-note">
+          <div class="slider-scale" aria-hidden="true">
+            <span class="tick-min">4em</span>
+            <span class="tick-default">5.25em</span>
+            <span class="tick-split">6.75em</span>
+            <span class="tick-max">8em</span>
+          </div>
+          <p class="slider-note" id="slider-note">Drag the slider to change both columns. At 5.25em, look below the horizontal rule. Exact breaks depend on your font.</p>
+        </div>
+      </div>
+
+      <!-- Preserve these captured strings exactly. Breaking a line changes the DOM. -->
+      <div class="compare-grid">
+        <article class="sample-card sample-before" aria-labelledby="before-heading">
+          <header class="card-head">
+            <div class="card-title-row">
+              <h3 id="before-heading">Before</h3>
+              <span class="tag-pill">Omitted <code>&lt;/p&gt;</code></span>
+            </div>
+            <dl class="metrics">
+              <div class="metric metric-warn">
+                <dt><code>word-break</code></dt>
+                <dd><code id="before-word-break">normal</code></dd>
+              </div>
+              <div class="metric">
+                <dt>parent</dt>
+                <dd><code id="before-parent">div</code></dd>
+              </div>
+            </dl>
+          </header>
+
+          <div class="proof-well">
+            <div class="specimen-box" id="sample-before" lang="ja"><p style="word-break: keep-all; overflow-wrap: anywhere;">今日は​天気です。<span style="word-break: keep-all; overflow-wrap: anywhere;"><hr>明日は​雨です。</span></div>
+          </div>
+
+          <footer class="card-foot">
+            <span class="foot-label">Lines below <code>&lt;hr&gt;</code></span>
+            <div class="line-chips" lang="ja" id="before-lines" aria-live="polite" aria-atomic="true"></div>
+          </footer>
+        </article>
+
+        <article class="sample-card sample-after" aria-labelledby="after-heading">
+          <header class="card-head">
+            <div class="card-title-row">
+              <h3 id="after-heading">After</h3>
+              <span class="tag-pill">Explicit <code>&lt;/p&gt;</code></span>
+            </div>
+            <dl class="metrics">
+              <div class="metric metric-ok">
+                <dt><code>word-break</code></dt>
+                <dd><code id="after-word-break">keep-all</code></dd>
+              </div>
+              <div class="metric">
+                <dt>parent</dt>
+                <dd><code id="after-parent">span</code></dd>
+              </div>
+            </dl>
+          </header>
+
+          <div class="proof-well">
+            <div class="specimen-box" id="sample-after" lang="ja"><p style="word-break: keep-all; overflow-wrap: anywhere;">今日は​天気です。</p><span style="word-break: keep-all; overflow-wrap: anywhere;"><hr>明日は​雨です。</span></div>
+          </div>
+
+          <footer class="card-foot">
+            <span class="foot-label">Lines below <code>&lt;hr&gt;</code></span>
+            <div class="line-chips" lang="ja" id="after-lines" aria-live="polite" aria-atomic="true"></div>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="explain" aria-labelledby="explain-heading">
+      <div class="section-head">
+        <p class="section-index">01 · HTML5 parsing</p>
+        <h2 id="explain-heading">Why the second sentence lost its style</h2>
+        <p class="section-copy">Both versions of BudouX took the same input, <code lang="ja">&lt;p&gt;今日は天気です。&lt;hr&gt;明日は雨です。</code>. Both inserted a zero-width space after <span lang="ja">明日は</span>. The difference was where the browser closed the paragraph.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">01</span>
+          <h3>The paragraph can end early</h3>
+          <p>HTML lets you omit <code>&lt;/p&gt;</code> before <code>&lt;hr&gt;</code>. In the old output, BudouX opened a styled <code>&lt;span&gt;</code> just before the rule, inside that paragraph.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">02</span>
+          <h3>The browser closes both tags</h3>
+          <p>At the rule, the browser closes the paragraph and its span. The second sentence falls outside the span and inherits <code>word-break: normal</code>.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">03</span>
+          <h3>One tag keeps the style</h3>
+          <p>BudouX now writes <code>&lt;/p&gt;</code> first. The span stays open, so <code>keep-all</code> lets the browser break at the zero-width space between phrases.</p>
+        </li>
+      </ol>
+
+      <figure class="dom-compare">
+        <div class="dom-grid">
+          <div class="dom-card dom-before">
+            <p class="dom-label">Parsed DOM before #1640</p>
+            <ul class="dom-tree">
+              <li><code>&lt;div lang="ja"&gt;</code>
+                <ul>
+                  <li><code>&lt;p style="word-break: keep-all; ..."&gt;</code>
+                    <ul>
+                      <li><span class="node-text" lang="ja">今日は<mark title="U+200B">ZWSP</mark>天気です。</span></li>
+                      <li class="node-alert"><code>&lt;span style="..."&gt;&lt;/span&gt;</code> <span class="node-note">empty</span></li>
+                    </ul>
+                  </li>
+                  <li><code>&lt;hr&gt;</code></li>
+                  <li class="node-alert"><span class="node-text" lang="ja">明日は<mark title="U+200B">ZWSP</mark>雨です。</span> <span class="node-note">direct child · normal</span></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="dom-card dom-after">
+            <p class="dom-label">Parsed DOM after #1640</p>
+            <ul class="dom-tree">
+              <li><code>&lt;div lang="ja"&gt;</code>
+                <ul>
+                  <li><code>&lt;p style="word-break: keep-all; ..."&gt;</code>
+                    <ul>
+                      <li><span class="node-text" lang="ja">今日は<mark title="U+200B">ZWSP</mark>天気です。</span></li>
+                    </ul>
+                  </li>
+                  <li class="node-keep"><code>&lt;span style="word-break: keep-all; ..."&gt;</code>
+                    <ul>
+                      <li><code>&lt;hr&gt;</code></li>
+                      <li class="node-keep"><span class="node-text" lang="ja">明日は<mark title="U+200B">ZWSP</mark>雨です。</span> <span class="node-note">inside span · keep-all</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>The two trees show where the browser puts the text. ZWSP marks a zero-width space (U+200B).</figcaption>
+      </figure>
+    </section>
+
+    <section class="film-section" aria-labelledby="film-heading">
+      <div class="section-head">
+        <p class="section-index">02 · PatchFilm</p>
+        <h2 id="film-heading">One more tag in the output</h2>
+        <p class="section-copy">This film shows the HTML that the Python parser generated, one token per line. The check reads <code>word-break</code> on the parent of the text below the rule.</p>
+      </div>
+
+      <a class="film-frame" href="../../#budoux" aria-label="Open the BudouX example in PatchFilm">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../../media/budoux-still.svg">
+          <img src="../../media/budoux.svg" width="1280" height="720" alt="PatchFilm animation showing an added closing paragraph tag before the styled span and horizontal rule, changing computed wordBreak from normal to keep-all">
+        </picture>
+      </a>
+
+      <div class="film-actions">
+        <a class="btn-primary" href="../../#budoux">Open film in editor</a>
+        <a class="btn-secondary" href="https://github.com/google/budoux/pull/1640" target="_blank" rel="noopener noreferrer">
+          <span>Read Google BudouX #1640</span>
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3h6v6M11 3 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wave-art" aria-hidden="true">
+      <svg viewBox="0 0 1280 96" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <g stroke="#933a20" stroke-width="1" opacity="0.22">
+          <path d="M-20 26 C210 -4 340 72 640 44 S1060 8 1300 48"/>
+          <path d="M-20 39 C210 10 340 82 640 55 S1060 22 1300 60"/>
+          <path d="M-20 52 C210 24 340 92 640 66 S1060 36 1300 72"/>
+          <path d="M-20 65 C210 38 340 102 640 77 S1060 50 1300 84"/>
+          <path d="M-20 78 C210 52 340 112 640 88 S1060 64 1300 96"/>
+        </g>
+      </svg>
+    </div>
+    <div class="shell foot-bar">
+      <p><a href="https://github.com/kami-io/patchfilm/tree/main/examples/budoux">Reproduce both outputs</a> with the two versions of BudouX.</p>
+      <div class="foot-links">
+        <a href="../../">PatchFilm</a>
+        <a href="../../#budoux">Edit film</a>
+        <a href="https://github.com/google/budoux/pull/1640" target="_blank" rel="noopener noreferrer">PR #1640</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

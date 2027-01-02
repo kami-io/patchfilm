@@ -1,5 +1,5 @@
 import { compose } from '../skills/patchfilm/scripts/render.mjs'
-import { examples } from './examples.mjs'
+import { examples } from './examples.mjs?v=1.6.0'
 
 const notes = ['title', 'command', 'before', 'after', 'repro', 'reproFile']
 

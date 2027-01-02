@@ -146,3 +146,40 @@ test('the header clears keyboard focus on short screens and stays sticky in port
   await page.setViewportSize({ width: 375, height: 667 })
   assert.equal(await page.$eval('header', el => getComputedStyle(el).position), 'sticky')
 })
+
+test('the gallery links each unchanged example to its own PR', async t => {
+  const page = await editor(t, 375, 700)
+  const origin = page.locator('#origin')
+  assert.equal(await origin.getAttribute('href'), 'https://github.com/43081j/eslint-plugin-lit/pull/293')
+  await page.click('#examples')
+  await page.locator('.choice').filter({ hasText: 'BudouX' }).click()
+  assert.equal(new URL(page.url()).hash, '#budoux')
+  assert.equal(await origin.innerText(), 'BudouX #1640')
+  assert.equal(await origin.getAttribute('href'), 'https://github.com/google/budoux/pull/1640')
+  await page.click('#addEvidence')
+  await page.fill('#before', 'edited')
+  await origin.waitFor({ state: 'hidden' })
+  await page.fill('#before', 'normal')
+  await origin.waitFor({ state: 'visible' })
+})
+
+test('BudouX identifies the actual text parents and keeps both columns to scale', async t => {
+  const page = await editor(t, 320, 680)
+  await page.goto('http://patchfilm.test/examples/budoux/index.html')
+  await page.evaluate(() => document.fonts.ready)
+  const read = () => page.$$eval('.specimen-box', boxes => boxes.map(box => {
+    const parent = box.querySelector('hr').nextSibling.parentElement
+    const style = getComputedStyle(box)
+    // Browsers quantize the rendered width to a fraction of a CSS pixel.
+    const em = parseFloat(style.width) / parseFloat(style.fontSize)
+    return [parent.localName, getComputedStyle(parent).wordBreak, Number(em.toFixed(2))]
+  }))
+  assert.deepEqual(await read(), [['div', 'normal', 5.25], ['span', 'keep-all', 5.25]])
+  await page.press('#width-slider', 'End')
+  assert.deepEqual(await read(), [['div', 'normal', 8], ['span', 'keep-all', 8]])
+  await page.click('[data-width="5.25"]')
+  assert.equal(await page.inputValue('#width-slider'), '5.25')
+  for (const id of ['before', 'after']) {
+    assert.equal(await page.textContent('#' + id + '-lines'), '明日は雨です。')
+  }
+})

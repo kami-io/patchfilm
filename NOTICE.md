@@ -2,6 +2,8 @@
 
 The Lit example shows a small excerpt from [eslint-plugin-lit #293](https://github.com/43081j/eslint-plugin-lit/pull/293) in `src/rules/binding-positions.ts`. The two diagnostic counts refer to the displayed button template and the `lit/binding-positions` rule. The excerpt shows one part of the change. The full fix also resolves literal bindings.
 
+The [BudouX example](examples/budoux/README.md) compares browser behavior on HTML generated from a short sample by the Python implementation of [Google BudouX](https://github.com/google/budoux/pull/1640). The interactive demo contains the two captured strings. The parser and its models run separately when reproducing the measurements.
+
 [Onest](https://github.com/googlefonts/onest) is distributed under the [SIL Open Font License 1.1](app/Onest-OFL.txt). The editor uses a Latin subset from Google Fonts.
 
 The KAMI banner uses original AI-generated artwork with custom typography, motion and water reflections. The editor’s landscape, icons and animated code scenes are drawn in code. The project was built with AI assistance.

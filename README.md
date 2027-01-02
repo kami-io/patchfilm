@@ -9,7 +9,7 @@
 
 **Turn a Git diff and the output you observed into a short animation for a README or pull request.**
 
-[Open the editor](https://kami-io.github.io/patchfilm/) · [Download offline](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm.html) · [Try a merged PR](https://kami-io.github.io/patchfilm/#lit) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
+[Open the editor](https://kami-io.github.io/patchfilm/) · [Download offline](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm.html) · [Try the BudouX demo](https://kami-io.github.io/patchfilm/examples/budoux/) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
 
 <a href="https://kami-io.github.io/patchfilm/#zero">
   <picture>
@@ -113,6 +113,12 @@ The [version 1 documents](examples/) are ordinary JSON. Only `version` and `patc
 
 </details>
 
+## One closing tag in Google BudouX
+
+[Drag the column width](https://kami-io.github.io/patchfilm/examples/budoux/) to see where your browser breaks the Japanese sentence 明日は雨です。 (“It will rain tomorrow.”). The film compares the HTML that BudouX produced before and after [#1640](https://github.com/google/budoux/pull/1640). Adding `</p>` keeps the sentence inside a styled span.
+
+[Edit this film](https://kami-io.github.io/patchfilm/#budoux) · [Read the transcript](examples/budoux.md) · [See the Lit example](https://kami-io.github.io/patchfilm/#lit)
+
 ## Agent skill
 
 [Download the skill ZIP](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm-skill.zip) and extract its `patchfilm` directory into your agent’s skills folder. The [skill](skills/patchfilm/SKILL.md) includes the offline CLI and needs Node.js 20 or newer. You can also install it with the [skills CLI](https://github.com/vercel-labs/skills).
@@ -131,4 +137,4 @@ Commit the image alongside your README. Use alt text that explains what changed.
 ![The counter now keeps zero instead of falling back to a dash](example.svg)
 ```
 
-[How the Lit example was measured](examples/README.md) · [Development and tests](CONTRIBUTING.md) · [MIT](LICENSE) · [Credits](NOTICE.md)
+[More examples](examples/README.md) · [How to reproduce the line break](examples/budoux/README.md) · [Development and tests](CONTRIBUTING.md) · [MIT](LICENSE) · [Credits](NOTICE.md)

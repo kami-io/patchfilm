@@ -27,8 +27,8 @@ export function standalone(script) {
       `<meta http-equiv="Content-Security-Policy" content="${policy}">`)
     .replace('href="./"', 'href="#zero"')
     .replaceAll('app/mark.svg', logo)
-    .replace('<link rel="stylesheet" href="app/editor.css">', () => `<style>${css}</style>`)
-    .replace('<script type="module" src="app/editor.mjs"></script>',
+    .replace(/<link rel="stylesheet" href="app\/editor\.css(?:\?v=[\d.]+)?">/, () => `<style>${css}</style>`)
+    .replace(/<script type="module" src="app\/editor\.mjs(?:\?v=[\d.]+)?"><\/script>/,
       () => `<script type="module">${script}</script>`)
     .replace('Local processing · No uploads', 'Offline editor · No uploads')
     .replace('</body>', () => `<pre hidden id="licenses">${notices}</pre>\n</body>`)

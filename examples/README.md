@@ -1,4 +1,4 @@
-# Three editable films
+# Four editable films
 
 Open a project in the browser or pass its JSON file to the CLI. The renderer draws the supplied observations. It never evaluates the code or runs a command.
 
@@ -7,6 +7,20 @@ Open a project in the browser or pass its JSON file to the CLI. The renderer dra
 | A fallback hides the number zero | [JavaScript](https://kami-io.github.io/patchfilm/#zero) | [zero.json](zero.json) |
 | The same Lit button before and after a rule fix | [ESLint](https://kami-io.github.io/patchfilm/#lit) | [lit.json](lit.json) |
 | A range stops one day too early | [Python](https://kami-io.github.io/patchfilm/#dates) | [dates.json](dates.json) |
+| A Japanese phrase breaks across lines | [HTML output](https://kami-io.github.io/patchfilm/#budoux) | [budoux.json](budoux.json) |
+
+## Where does the line break?
+
+[Change the column width](https://kami-io.github.io/patchfilm/examples/budoux/) to compare the two outputs in your browser. The film shows the change in generated HTML for the same input. [Google BudouX #1640](https://github.com/google/budoux/pull/1640) closes a paragraph before adding a span that controls wrapping.
+
+<a href="https://kami-io.github.io/patchfilm/examples/budoux/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../media/budoux-still.svg">
+    <img src="../media/budoux.svg" width="100%" alt="A closing paragraph tag in the output keeps the second sentence inside its span. The computed word-break changes from normal to keep-all.">
+  </picture>
+</a>
+
+[Reproduce the measurements](budoux/README.md) · [Read the transcript](budoux.md)
 
 ## One button, two false positives
 

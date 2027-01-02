@@ -1,6 +1,6 @@
 import { demo } from '../skills/patchfilm/scripts/story.mjs'
 
-// The Lit example reproduces an actual fix. See NOTICE.md for attribution.
+// Lit and BudouX show merged changes. See NOTICE.md for attribution.
 export const examples = {
   zero: demo,
   lit: {
@@ -24,5 +24,34 @@ export const examples = {
     "after": "29",
     "theme": "paper",
     "duration": 8
+  },
+  // Compare output tokens, with one tag or text run per line. See examples/budoux.
+  budoux: {
+    "version": 1,
+    "title": "Keep Japanese phrases together",
+    "patch": "--- a/output.tokens.html\n+++ b/output.tokens.html\n@@ -1,6 +1,7 @@\n <p style=\"word-break: keep-all; overflow-wrap: anywhere;\">\n 今日は&#8203;天気です。\n+</p>\n <span style=\"word-break: keep-all; overflow-wrap: anywhere;\">\n <hr>\n 明日は&#8203;雨です。\n </span>",
+    "command": "getComputedStyle(el).wordBreak",
+    "before": "normal",
+    "after": "keep-all",
+    "theme": "paper",
+    "duration": 10,
+    "repro": "<p>今日は天気です。<hr>明日は雨です。",
+    "reproFile": "input.html"
+  },
+}
+
+// Keep source links separate from editable and imported projects.
+export const exampleInfo = {
+  zero: { caption: 'JavaScript · A two-character fix' },
+  lit: {
+    caption: 'ESLint · Lit #293',
+    label: 'Lit #293',
+    url: 'https://github.com/43081j/eslint-plugin-lit/pull/293',
+  },
+  dates: { caption: 'Python · A leap year bug' },
+  budoux: {
+    caption: 'Rendered HTML · Google BudouX #1640',
+    label: 'BudouX #1640',
+    url: 'https://github.com/google/budoux/pull/1640',
   },
 }

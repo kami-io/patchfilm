@@ -1,9 +1,9 @@
 import { compose } from '../skills/patchfilm/scripts/render.mjs'
-import { examples } from './examples.mjs'
+import { exampleInfo, examples } from './examples.mjs?v=1.6.0'
 import { icon } from './icons.mjs'
 import { player } from './player.mjs'
 import { exportPanel } from './export.mjs'
-import { planRawDiffImport } from './import.mjs'
+import { planRawDiffImport } from './import.mjs?v=1.6.0'
 
 const $ = id => document.getElementById(id)
 const all = selector => [...document.querySelectorAll(selector)]
@@ -123,8 +123,13 @@ function update(options = {}) {
   $('error').hidden = $('notice').hidden = true
   $('title').placeholder = 'What changed?'
   $('hunkBox').hidden = $('startBox').hidden = true
-  $('origin').hidden = example !== 'lit' || fields.some(key =>
-    data[key] !== (examples.lit[key] || ''))
+  const source = exampleInfo[example]
+  const origin = $('origin')
+  origin.hidden = !source?.url || fields.some(key => data[key] !== (examples[example][key] || ''))
+  if (!origin.hidden) {
+    origin.href = source.url
+    origin.firstChild.textContent = source.label + ' '
+  }
   all('[data-theme]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === theme)))
   try {
     film = compose({ ...data, theme, duration, hunk, start })
@@ -327,12 +332,10 @@ $('examples').onclick = () => {
     poster.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(film.svg('patch'))
     poster.alt = ''
     poster.width = 108
-    poster.style.borderRadius = '5px'
     const label = document.createElement('span')
     label.textContent = data.title
     const caption = document.createElement('small')
-    caption.textContent = name === 'lit' ? 'From a merged pull request · Lit #293'
-      : name === 'zero' ? 'JavaScript · A two-character fix' : 'Python · A leap year bug'
+    caption.textContent = exampleInfo[name].caption
     label.append(caption)
     button.append(poster, label)
     button.onclick = () => {
@@ -352,7 +355,8 @@ $('guide').onclick = () => {
     <li>With focus in the player, press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to pause at Before, Patch or After. Export an animated SVG, GIF, PNG or a Markdown transcript for a PR description. For a README, commit the image and link it with <code>![What changed](fix.svg)</code>.</li>
   </ol>
   <p>Commands are labels. PatchFilm never runs them. Editing happens in memory. Export a project to resume later.</p>
-  <p><a href="https://github.com/kami-io/patchfilm#cli" rel="noopener" target="_blank">CLI &amp; agent skill ↗</a></p>`
+  <p><a href="https://github.com/kami-io/patchfilm#cli" rel="noopener" target="_blank">CLI &amp; agent skill ↗</a></p>
+  <p><a href="https://kami-io.github.io/patchfilm/examples/budoux/" rel="noopener" target="_blank">See where Japanese text wraps ↗</a> in two versions of Google BudouX.</p>`
 }
 
 $('export').onclick = () => {
