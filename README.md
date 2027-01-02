@@ -7,6 +7,8 @@
 
 # PatchFilm
 
+[![Tests](https://github.com/kami-io/patchfilm/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kami-io/patchfilm/actions/workflows/test.yml)
+
 **Turn a Git diff and the output you observed into a short animation for a README or pull request.**
 
 [Open the editor](https://kami-io.github.io/patchfilm/) · [Download offline](https://github.com/kami-io/patchfilm/releases/latest/download/patchfilm.html) · [Try the BudouX demo](https://kami-io.github.io/patchfilm/examples/budoux/) · [CLI](#cli) · [Agent skill](#agent-skill) · [Contribute](CONTRIBUTING.md)
